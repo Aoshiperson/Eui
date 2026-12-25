@@ -1,0 +1,7 @@
+## Interface: 11200
+## Title: Elephant
+## Notes: Lightweight standalone chat logger for Emberveil.
+## Version: 1.0-emberveil
+## SavedVariables: ElephantDB
+
+Elephant.lua

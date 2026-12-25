@@ -1,0 +1,6 @@
+## Interface: 11200
+## Title: MiniMap
+## Notes: 位置调整
+
+MiniMap.lua
+KeepOnlyPage2.lua

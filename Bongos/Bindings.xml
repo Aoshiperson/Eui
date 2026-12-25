@@ -1,0 +1,36 @@
+<Bindings>
+	<Binding name="BMENUBAR_TOGGLE" header="BBARS">
+		if BMenuBar then
+			if BMenuBar:IsShown() then BMenuBar:Hide() else BMenuBar:Show() end
+		end
+	</Binding>
+	<Binding name="BBAGBAR_TOGGLE">
+		if BBagBar then
+			if BBagBar:IsShown() then BBagBar:Hide() else BBagBar:Show() end
+		end
+	</Binding>
+	<Binding name="BongosPage7" header="BGPAGE">
+		if CURRENT_ACTIONBAR_PAGE ~= 7 then CURRENT_ACTIONBAR_PAGE = 7; ChangeActionBarPage() end
+	</Binding>
+	<Binding name="BongosPage8">
+		if CURRENT_ACTIONBAR_PAGE ~= 8 then CURRENT_ACTIONBAR_PAGE = 8; ChangeActionBarPage() end
+	</Binding>
+	<Binding name="BongosPage9">
+		if CURRENT_ACTIONBAR_PAGE ~= 9 then CURRENT_ACTIONBAR_PAGE = 9; ChangeActionBarPage() end
+	</Binding>
+	<Binding name="BongosPage10">
+		if CURRENT_ACTIONBAR_PAGE ~= 10 then CURRENT_ACTIONBAR_PAGE = 10; ChangeActionBarPage() end
+	</Binding>
+	<Binding name="ActionButton61" runOnUp="true" header="BACTIONBAR6">if keystate == "down" then ActionButtonDown(61) else ActionButtonUp(61) end</Binding>
+	<Binding name="ActionButton62" runOnUp="true">if keystate == "down" then ActionButtonDown(62) else ActionButtonUp(62) end</Binding>
+	<Binding name="ActionButton63" runOnUp="true">if keystate == "down" then ActionButtonDown(63) else ActionButtonUp(63) end</Binding>
+	<Binding name="ActionButton64" runOnUp="true">if keystate == "down" then ActionButtonDown(64) else ActionButtonUp(64) end</Binding>
+	<Binding name="ActionButton65" runOnUp="true">if keystate == "down" then ActionButtonDown(65) else ActionButtonUp(65) end</Binding>
+	<Binding name="ActionButton66" runOnUp="true">if keystate == "down" then ActionButtonDown(66) else ActionButtonUp(66) end</Binding>
+	<Binding name="ActionButton67" runOnUp="true">if keystate == "down" then ActionButtonDown(67) else ActionButtonUp(67) end</Binding>
+	<Binding name="ActionButton68" runOnUp="true">if keystate == "down" then ActionButtonDown(68) else ActionButtonUp(68) end</Binding>
+	<Binding name="ActionButton69" runOnUp="true">if keystate == "down" then ActionButtonDown(69) else ActionButtonUp(69) end</Binding>
+	<Binding name="ActionButton70" runOnUp="true">if keystate == "down" then ActionButtonDown(70) else ActionButtonUp(70) end</Binding>
+	<Binding name="ActionButton71" runOnUp="true">if keystate == "down" then ActionButtonDown(71) else ActionButtonUp(71) end</Binding>
+	<Binding name="ActionButton72" runOnUp="true">if keystate == "down" then ActionButtonDown(72) else ActionButtonUp(72) end</Binding>
+</Bindings>

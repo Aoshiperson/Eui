@@ -1,0 +1,7 @@
+## Interface: 11200
+## Title: Ironbobs Class & Guild Tooltip
+## Notes: Displays target class and guild info in unit tooltips.
+## Author: Ironbob
+## Version: 1.0
+
+IronbobsClassGuildTooltip.lua

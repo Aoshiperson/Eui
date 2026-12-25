@@ -1,0 +1,16 @@
+## Interface: 11200
+## Title: Carbonite Quest (Emberveil 1.12.1)
+## Version: 1.12.1-Emberveil
+## Author: No One (Adapted for Emberveil)
+## Notes: Released Under GPL
+## DefaultState: Enabled
+## LoadOnDemand: 0
+## RequiredDeps: Carbonite
+
+Locales\locales.xml
+Data\QuestCats.lua
+Data\QuestNPC.lua
+Data\QuestData.xml
+NxQuest.lua
+
+

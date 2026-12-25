@@ -1,0 +1,6 @@
+## Interface: 11200
+## Title: LiteHeal
+## Notes: Simple Raid & Party Frames with HoT timers and Heal Prediction.
+## Version: 2.0.0
+
+LiteHeal.lua

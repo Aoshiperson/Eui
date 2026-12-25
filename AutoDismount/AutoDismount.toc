@@ -1,0 +1,6 @@
+## Interface: 11200
+## Title: AutoDismount
+## Notes: Automatically dismounts when casting, attacking, or talking to a flight master.
+## Title-zhCN:|CFFDD66DD[辅助]|R自动下马
+## Notes-zhCN:施法、攻击或打开飞行点时自动取消坐骑（兼容 Emberveil 与 1.12）
+AutoDismount.lua

@@ -1,0 +1,85 @@
+<Bindings>
+	<Binding name="AUTOEQUIP_BUTTON13" header="AUTOEQUIP_INVENTORYBAR_BUTTON">
+		UseInventoryItem(13);
+	</Binding>
+	<Binding name="AUTOEQUIP_BUTTON14">
+		UseInventoryItem(14);
+	</Binding>
+	<Binding name="AUTOEQUIP_BUTTON1">
+		UseInventoryItem(1);
+	</Binding>
+	<Binding name="AUTOEQUIP_BUTTON2">
+		UseInventoryItem(2);
+	</Binding>
+	<Binding name="AUTOEQUIP_BUTTON3">
+		UseInventoryItem(3);
+	</Binding>
+	<Binding name="AUTOEQUIP_BUTTON5">
+		UseInventoryItem(5);
+	</Binding>
+	<Binding name="AUTOEQUIP_BUTTON6">
+		UseInventoryItem(6);
+	</Binding>
+	<Binding name="AUTOEQUIP_BUTTON7">
+		UseInventoryItem(7);
+	</Binding>
+	<Binding name="AUTOEQUIP_BUTTON8">
+		UseInventoryItem(8);
+	</Binding>
+	<Binding name="AUTOEQUIP_BUTTON9">
+		UseInventoryItem(9);
+	</Binding>
+	<Binding name="AUTOEQUIP_BUTTON10">
+		UseInventoryItem(10);
+	</Binding>
+	<Binding name="AUTOEQUIP_BUTTON11">
+		UseInventoryItem(11);
+	</Binding>
+	<Binding name="AUTOEQUIP_BUTTON12">
+		UseInventoryItem(12);
+	</Binding>
+	<Binding name="AUTOEQUIP_BUTTON15">
+		UseInventoryItem(15);
+	</Binding>
+	<Binding name="AUTOEQUIP_BUTTON16">
+		UseInventoryItem(16);
+	</Binding>
+	<Binding name="AUTOEQUIP_BUTTON17">
+		UseInventoryItem(17);
+	</Binding>
+	<Binding name="AUTOEQUIP_BUTTON18">
+		UseInventoryItem(18);
+	</Binding>
+	<Binding name="AUTOEQUIP_SUIT1" header="AUTOEQUIP_SUPER_EQUIP">
+		if AutoEquip and AutoEquip.superEquipSuit then AutoEquip.superEquipSuit(1); end
+	</Binding>
+	<Binding name="AUTOEQUIP_SUIT2">
+		if AutoEquip and AutoEquip.superEquipSuit then AutoEquip.superEquipSuit(2); end
+	</Binding>
+	<Binding name="AUTOEQUIP_SUIT3">
+		if AutoEquip and AutoEquip.superEquipSuit then AutoEquip.superEquipSuit(3); end
+	</Binding>
+	<Binding name="AUTOEQUIP_SUIT4">
+		if AutoEquip and AutoEquip.superEquipSuit then AutoEquip.superEquipSuit(4); end
+	</Binding>
+	<Binding name="AUTOEQUIP_SUIT5">
+		if AutoEquip and AutoEquip.superEquipSuit then AutoEquip.superEquipSuit(5); end
+	</Binding>
+	<Binding name="AUTOEQUIP_SUIT6">
+		if AutoEquip and AutoEquip.superEquipSuit then AutoEquip.superEquipSuit(6); end
+	</Binding>
+	<Binding name="AUTOEQUIP_SUIT7">
+		if AutoEquip and AutoEquip.superEquipSuit then AutoEquip.superEquipSuit(7); end
+	</Binding>
+	<Binding name="AUTOEQUIP_SUIT8">
+		if AutoEquip and AutoEquip.superEquipSuit then AutoEquip.superEquipSuit(8); end
+	</Binding>
+	<Binding name="AUTOEQUIP_SUIT9">
+		if AutoEquip and AutoEquip.superEquipSuit then AutoEquip.superEquipSuit(9); end
+	</Binding>
+	<Binding name="AUTOEQUIP_TAKEOFF">
+		if AutoEquip and AutoEquip.takeoffAll then AutoEquip.takeoffAll(); end
+	</Binding>
+</Bindings>
+
+

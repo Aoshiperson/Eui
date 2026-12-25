@@ -1,0 +1,8 @@
+## Interface: 11200
+## Title: MobileMenu
+## Notes: Standalone minimal mobile Quick Menu (Actions & Game Menu).
+## Version: 1.0.0
+
+core.lua
+actions.lua
+gamemenu.lua
