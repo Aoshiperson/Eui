@@ -5,7 +5,7 @@
 -- ============================================================================
 
 local IS_MOBILE_CLIENT = IsAndroidClient()
-local UI_SCALE         = IS_MOBILE_CLIENT and 1.15 or 0.8
+local UI_SCALE         = IS_MOBILE_CLIENT and 1.15 or 1.0
 
 local ADDON_TEXTURE_DIR   = "Interface\\AddOns\\LiteHeal\\Textures\\"
 local SOLID_WHITE_TEXTURE = "Interface\\Buttons\\WHITE8X8"
@@ -66,7 +66,8 @@ local COLOR_OVERHEAL_PREDICT   = { 0.85, 0.15, 0.15, 0.75 }
 local COLOR_DRAG_HANDLE        = { 0.15, 0.75, 0.25, 0.75 }
 local COLOR_GROUP_TITLE        = { 1, 0.82, 0, 1 }
 local COLOR_HEALTH_DEFICIT     = { 0, 1, 0, 1 }
-local COLOR_HOVER_HIGHLIGHT    = { 1, 1, 1, 0.15 }
+local COLOR_HOVER_HIGHLIGHT    = { 1, 0.82, 0.1, 0.30 }
+local COLOR_HOVER_BORDER       = { 1, 0.92, 0.4, 0.90 }
 
 -- ============================================================================
 -- 2. 本地化文本与输出辅助
@@ -667,11 +668,39 @@ local function CreateUnitCell(cellIndex, cellPool, parentFrame, namePrefix, powe
 
   cell.hoverHighlight = CreateTextureLayer(overlayFrame, "BACKGROUND", SOLID_WHITE_TEXTURE)
   cell.hoverHighlight:SetAllPoints(overlayFrame)
-  cell.hoverHighlight:SetBlendMode("ADD")
   cell.hoverHighlight:SetVertexColor(
     COLOR_HOVER_HIGHLIGHT[1], COLOR_HOVER_HIGHLIGHT[2], COLOR_HOVER_HIGHLIGHT[3], COLOR_HOVER_HIGHLIGHT[4]
   )
   cell.hoverHighlight:Hide()
+
+  local hoverTop = CreateTextureLayer(overlayFrame, "BORDER", SOLID_WHITE_TEXTURE)
+  hoverTop:SetHeight(1)
+  hoverTop:SetPoint("TOPLEFT", overlayFrame, "TOPLEFT", 0, 0)
+  hoverTop:SetPoint("TOPRIGHT", overlayFrame, "TOPRIGHT", 0, 0)
+
+  local hoverBottom = CreateTextureLayer(overlayFrame, "BORDER", SOLID_WHITE_TEXTURE)
+  hoverBottom:SetHeight(1)
+  hoverBottom:SetPoint("BOTTOMLEFT", overlayFrame, "BOTTOMLEFT", 0, 0)
+  hoverBottom:SetPoint("BOTTOMRIGHT", overlayFrame, "BOTTOMRIGHT", 0, 0)
+
+  local hoverLeft = CreateTextureLayer(overlayFrame, "BORDER", SOLID_WHITE_TEXTURE)
+  hoverLeft:SetWidth(1)
+  hoverLeft:SetPoint("TOPLEFT", overlayFrame, "TOPLEFT", 0, 0)
+  hoverLeft:SetPoint("BOTTOMLEFT", overlayFrame, "BOTTOMLEFT", 0, 0)
+
+  local hoverRight = CreateTextureLayer(overlayFrame, "BORDER", SOLID_WHITE_TEXTURE)
+  hoverRight:SetWidth(1)
+  hoverRight:SetPoint("TOPRIGHT", overlayFrame, "TOPRIGHT", 0, 0)
+  hoverRight:SetPoint("BOTTOMRIGHT", overlayFrame, "BOTTOMRIGHT", 0, 0)
+
+  cell.hoverTextures = { cell.hoverHighlight, hoverTop, hoverBottom, hoverLeft, hoverRight }
+  local hIdx
+  for hIdx = 2, 5 do
+    cell.hoverTextures[hIdx]:SetVertexColor(
+      COLOR_HOVER_BORDER[1], COLOR_HOVER_BORDER[2], COLOR_HOVER_BORDER[3], COLOR_HOVER_BORDER[4]
+    )
+    cell.hoverTextures[hIdx]:Hide()
+  end
 
   cell.dispelFill = CreateTextureLayer(overlayFrame, "BACKGROUND", ADDON_TEXTURE_DIR .. "dispel-fill")
   cell.dispelFill:SetAllPoints(overlayFrame)
@@ -748,7 +777,8 @@ local function CreateUnitCell(cellIndex, cellPool, parentFrame, namePrefix, powe
   end)
 
   cell:SetScript("OnEnter", function()
-    cell.hoverHighlight:Show()
+    local i
+    for i = 1, 5 do cell.hoverTextures[i]:Show() end
     if GameTooltip and cell.unit and not cell.fakeUnit then
       GameTooltip:SetOwner(cell, "ANCHOR_RIGHT")
       pcall(GameTooltip.SetUnit, GameTooltip, cell.unit)
@@ -757,12 +787,14 @@ local function CreateUnitCell(cellIndex, cellPool, parentFrame, namePrefix, powe
   end)
 
   cell:SetScript("OnLeave", function()
-    cell.hoverHighlight:Hide()
+    local i
+    for i = 1, 5 do cell.hoverTextures[i]:Hide() end
     if GameTooltip then GameTooltip:Hide() end
   end)
 
   cell:SetScript("OnHide", function()
-    cell.hoverHighlight:Hide()
+    local i
+    for i = 1, 5 do cell.hoverTextures[i]:Hide() end
   end)
 
   cell:Hide()
