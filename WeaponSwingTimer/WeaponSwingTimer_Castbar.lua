@@ -147,7 +147,7 @@ addon_data.castbar.OnUnitSpellCastSucceeded = function(unit, spell_id)
 			local spell_multi_enabled = addon_data.castbar.is_spell_multi_shot(spell_id)
 			if (spell_aimed_enabled or spell_multi_enabled) then
 				addon_data.castbar.frame.spell_bar:SetVertexColor(0, 0.5, 0, 1)
-				addon_data.castbar.frame.spell_bar:SetWidth(300)
+				addon_data.castbar.frame.spell_bar:SetWidth(200)
 				addon_data.castbar.frame.spell_bar_text:SetText("0.0")
 			end
         end
@@ -170,7 +170,7 @@ addon_data.castbar.OnUnitSpellCastFailed = function(unit, spell_id)
             addon_data.castbar.casting_spell_id = 0
 			addon_data.castbar.frame.spell_bar:SetVertexColor(0.7, 0, 0, 1)
 				frame.spell_text_center:SetText(L["Failed"])
-			frame.spell_bar:SetWidth(300)
+			frame.spell_bar:SetWidth(200)
         end
     end
 end
@@ -190,7 +190,7 @@ addon_data.castbar.OnUnitSpellCastInterrupted = function(unit, spell_id)
             addon_data.castbar.casting_spell_id = 0
 			frame.spell_bar:SetVertexColor(0.7, 0, 0, 1)
 				frame.spell_text_center:SetText(L["Interrupted"])
-			frame.spell_bar:SetWidth(300)
+			frame.spell_bar:SetWidth(200)
         end
     end
 end
@@ -204,11 +204,11 @@ addon_data.castbar.UpdateVisualsOnUpdate = function()
             frame.spell_bar_text:SetText(string.format("%.1f", time_left))
             frame:SetAlpha(1)
             frame.spell_bar:SetVertexColor(0.8, 0.64, 0, 1)
-            local new_width = 300 * (addon_data.castbar.cast_timer / addon_data.castbar.cast_time)
-            new_width = math.min(new_width, 300)
+            local new_width = 200 * (addon_data.castbar.cast_timer / addon_data.castbar.cast_time)
+            new_width = math.min(new_width, 200)
             frame.spell_bar:SetWidth(new_width)
             frame.spell_spark:SetPoint('TOPLEFT', new_width - 8, 0)
-            if new_width == 300 then
+            if new_width == 200 then
                 frame.spell_spark:Hide()
             else
                 frame.spell_spark:Show()
@@ -217,7 +217,7 @@ addon_data.castbar.UpdateVisualsOnUpdate = function()
             local new_alpha = frame:GetAlpha() - 0.005
             if new_alpha <= 0 then
                 new_alpha = 0
-                frame:SetSize(300, 12)
+                frame:SetSize(200, 12)
                 frame.spell_text_center:SetText("")
                 frame.spell_bar_text:SetText("")
             end
@@ -226,7 +226,7 @@ addon_data.castbar.UpdateVisualsOnUpdate = function()
         end
     else
         frame.spell_bar:SetVertexColor(0.2, 0.2, 0.2, 1)
-        frame:SetSize(300, 12)
+        frame:SetSize(200, 12)
         frame.spell_text_center:SetText(L["Spell Bar Unlocked"])
         frame:SetAlpha(1)
     end
@@ -258,7 +258,7 @@ addon_data.castbar.InitializeVisuals = function()
     frame:SetScript("OnDragStart", addon_data.castbar.OnFrameDragStart)
     frame:SetScript("OnDragStop", addon_data.castbar.OnFrameDragStop)
     frame:SetPoint("CENTER", UIParent, "CENTER", 0, 0)
-    frame:SetSize(300, 12)
+    frame:SetSize(200, 12)
 
     frame.backplane = CreateFrame("Frame", addon_name .. "HunterCastbarBackdropFrame", frame)
     frame.backplane:SetPoint('TOPLEFT', -9, 9)

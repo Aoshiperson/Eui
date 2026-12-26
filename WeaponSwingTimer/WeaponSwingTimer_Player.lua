@@ -190,10 +190,10 @@ addon_data.player.UpdateVisualsOnUpdate = function()
         if main_speed == 0 then
             main_speed = 2
         end
-        local main_width = math.min(300 - (300 * (main_timer / main_speed)), 300)
+        local main_width = math.min(200 - (200 * (main_timer / main_speed)), 200)
         frame.main_bar:SetWidth(main_width)
         frame.main_spark:SetPoint('TOPLEFT', main_width - 8, 0)
-        if main_width == 300 or main_width == 0.001 then
+        if main_width == 200 or main_width == 0.001 then
             frame.main_spark:Hide()
         else
             frame.main_spark:Show()
@@ -209,10 +209,10 @@ addon_data.player.UpdateVisualsOnUpdate = function()
             if off_speed == 0 then
                 off_speed = 2
             end
-            local off_width = math.min(300 - (300 * (off_timer / off_speed)), 300)
+            local off_width = math.min(200 - (200 * (off_timer / off_speed)), 200)
             frame.off_bar:SetWidth(off_width)
             frame.off_spark:SetPoint('TOPLEFT', off_width - 8, 0)
-            if off_width == 300 or off_width == 0.001 then
+            if off_width == 200 or off_width == 0.001 then
                 frame.off_spark:Hide()
             else
                 frame.off_spark:Show()
@@ -262,7 +262,7 @@ addon_data.player.InitializeVisuals = function()
     frame:SetScript("OnDragStart", addon_data.player.OnFrameDragStart)
     frame:SetScript("OnDragStop", addon_data.player.OnFrameDragStop)
     frame:SetPoint("CENTER", UIParent, "CENTER", 0, -200)
-    frame:SetWidth(300)
+    frame:SetWidth(200)
 
     frame.backplane = CreateFrame("Frame", addon_name .. "PlayerBackdropFrame", frame)
     frame.backplane:SetPoint('TOPLEFT', -9, 9)

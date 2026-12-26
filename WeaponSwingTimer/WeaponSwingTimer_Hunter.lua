@@ -331,15 +331,15 @@ addon_data.hunter.UpdateVisualsOnUpdate = function()
     local new_width
     if addon_data.hunter.auto_shot_ready then
         frame.shot_bar:SetVertexColor(0.8, 0.0, 0.0, 1.0)
-        new_width = 300 * (auto_cast_time - shot_timer) / auto_cast_time
+        new_width = 200 * (auto_cast_time - shot_timer) / auto_cast_time
         frame.multishot_clip_bar:Hide()
     else
         frame.shot_bar:SetVertexColor(0.95, 0.95, 0.95, 1.0)
-        new_width = 300 * ((shot_timer - auto_cast_time) / (range_speed - auto_cast_time))
+        new_width = 200 * ((shot_timer - auto_cast_time) / (range_speed - auto_cast_time))
         local _, class = UnitClass("player")
         if class == "HUNTER" then
             frame.multishot_clip_bar:Show()
-            local multishot_clip_width = math.min(600 * (mult_cast_time / addon_data.hunter.range_speed), 300)
+            local multishot_clip_width = math.min(400 * (mult_cast_time / addon_data.hunter.range_speed), 200)
             frame.multishot_clip_width = multishot_clip_width
             frame.multishot_clip_bar:SetWidth(multishot_clip_width)
         else
@@ -349,8 +349,8 @@ addon_data.hunter.UpdateVisualsOnUpdate = function()
     if new_width < 2 then
         new_width = 2
     end
-    frame.shot_bar:SetWidth(math.min(new_width, 300))
-    frame:SetSize(300, 12)
+    frame.shot_bar:SetWidth(math.min(new_width, 200))
+    frame:SetSize(200, 12)
 end
 
 addon_data.hunter.OnFrameDragStart = function()
@@ -378,7 +378,7 @@ addon_data.hunter.InitializeVisuals = function()
     frame:SetScript("OnDragStart", addon_data.hunter.OnFrameDragStart)
     frame:SetScript("OnDragStop", addon_data.hunter.OnFrameDragStop)
     frame:SetPoint("CENTER", UIParent, "CENTER", 0, -260)
-    frame:SetSize(300, 12)
+    frame:SetSize(200, 12)
 
     frame.backplane = CreateFrame("Frame", addon_name .. "HunterBackdropFrame", frame)
     frame.backplane:SetPoint('TOPLEFT', -9, 9)
