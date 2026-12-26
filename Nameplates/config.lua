@@ -11,7 +11,7 @@ addon.cfg = {
     -- 尺寸与位置
     width           = 80,       -- 普通单位血条宽度
     height          = 10,        -- 普通单位血条高度
-    smallWidth      = 55,        -- 杂鱼/极小单位宽度
+    smallWidth      = 45,        -- 杂鱼/极小单位宽度
     smallHeight     = 7,         -- 杂鱼/极小单位高度
     anchor          = 'CENTER',  -- 锚点: 'CENTER' / 'TOP' / 'BOTTOM'
     yOffset         = -25,       -- 整体纵向偏移（负数往下压）
@@ -47,16 +47,16 @@ addon.cfg = {
 
     -- 怪物目标（Target of Target，仅当前目标与鼠标指向实时显示）
     showTargetOfTarget = true,
-    totFont            = "Interface\\AddOns\\Fonts\\FZXHLJW.ttf",
-    totFontSize        = 7,
+    totFont            = STANDARD_TEXT_FONT,
+    totFontSize        = 10,
     totFontFlags       = 'OUTLINE',
     totPrefix          = '[',    -- 前缀（留空 '' 关闭）
     totSuffix          = ']',    -- 后缀（留空 '' 关闭）
 
     -- 显示开关
     showEnemyPlates    = true,   -- 敌方姓名板开关（登录/重载时自动应用）
-    showFriendlyPlates = true,   -- 友方姓名板开关（登录/重载时自动应用）
-    showLevel          = true,
+    showFriendlyPlates = false,   -- 友方姓名板开关（登录/重载时自动应用）
+    showLevel          = true,   -- 原生等级已通过 SetParent(hiddenFrame) 隐藏，可安全启用
     showPercent     = false,     -- 是否在血量左侧额外显示百分比
     showRaidIcon    = true,
     raidIconSize    = 26,

@@ -221,7 +221,7 @@ local function UpdateLevel(p)
         p.level:SetText('Boss')
         p.level:SetTextColor(1, 0.2, 0.2)
         p.level:Show()
-    elseif p.oldLevel and p.oldLevel:IsVisible() then
+    elseif p.oldLevel then
         local txt = p.oldLevel:GetText()
         if txt and txt ~= '' then
             local lr, lg, lb = p.oldLevel:GetTextColor()
@@ -376,7 +376,6 @@ local function OnPlateShow(bar)
     p.hovered = false
     p.slowElap = 0
     if p.oldName then p.oldName:SetAlpha(0) end
-    if p.oldLevel then p.oldLevel:SetAlpha(0) end
     UpdateBorder(p)
 
     ApplyLayout(p)
@@ -534,17 +533,23 @@ local function SetupClick(frame)
 end
 
 ------------------------------------------------------------------ 创建框体 --
+local hiddenFrame = CreateFrame('Frame', nil, UIParent)
+hiddenFrame:Hide()
+
 local function CreatePlate(frame)
     local healthBar = frame:GetChildren()
     local border, glow, nameReg, levelReg, bossReg, iconReg = frame:GetRegions()
 
-    -- 隐藏原生元素（healthBar 用 SetAlpha(0) 避免 UE5 蓝块且保留钩子/GetStatusBarColor）
+    -- 隐藏原生元素（healthBar 用 SetAlpha(0) 避免 UE5 蓝块且保留钩子/GetStatusBarColor；
+    -- levelReg 需 SetParent 到隐藏框体才能真正隐藏）
     if border then border:SetTexture(nil) end
     if glow then glow:SetTexture(nil) end
     if bossReg then bossReg:SetTexture(nil) end
-    if nameReg then nameReg:Hide(); nameReg:SetAlpha(0) end
-    if levelReg then levelReg:SetAlpha(0) end
-    healthBar:SetStatusBarTexture('')
+    if nameReg then
+        nameReg:Hide()
+        nameReg:SetAlpha(0)
+    end
+    if levelReg then levelReg:SetParent(hiddenFrame) end
     healthBar:SetAlpha(0)
 
     local p = CreateFrame('Frame', nil, WorldFrame)
@@ -650,11 +655,7 @@ local function ScanWorldFrame()
     addon.numChildren = count
 end
 
-local initialized = false
-local function Initialize()
-    if initialized then return end
-    initialized = true
-
+local function ApplyNameplateVisibility()
     if cfg.showEnemyPlates then
         if ShowNameplates then ShowNameplates() end
     else
@@ -665,15 +666,35 @@ local function Initialize()
     else
         if HideFriendNameplates then HideFriendNameplates() end
     end
+end
 
-    UpdateTargetCache()
-    UpdateMouseoverCache()
-    addon:RegisterEvent('PLAYER_TARGET_CHANGED', UpdateTargetCache)
-    addon:RegisterEvent('UPDATE_MOUSEOVER_UNIT', UpdateMouseoverCache)
-    addon:ScheduleRepeating(0.1, ScanWorldFrame)
+local pendingApply = nil
+local function ApplyVisibilityDelayed()
+    if not pendingApply then return end
+    pendingApply = pendingApply - 0.1
+    if pendingApply <= 0 then
+        pendingApply = nil
+        ApplyNameplateVisibility()
+    end
+end
 
-    if addon.ComboPoints then addon.ComboPoints:Init() end
-    if addon.Auras then addon.Auras:Init() end
+local initialized = false
+local function Initialize()
+    if not initialized then
+        initialized = true
+
+        UpdateTargetCache()
+        UpdateMouseoverCache()
+        addon:RegisterEvent('PLAYER_TARGET_CHANGED', UpdateTargetCache)
+        addon:RegisterEvent('UPDATE_MOUSEOVER_UNIT', UpdateMouseoverCache)
+        addon:ScheduleRepeating(0.1, ScanWorldFrame)
+        addon:ScheduleRepeating(0.1, ApplyVisibilityDelayed)
+
+        if addon.ComboPoints then addon.ComboPoints:Init() end
+        if addon.Auras then addon.Auras:Init() end
+    end
+    ApplyNameplateVisibility()
+    pendingApply = 1.0 -- 进图/重载后 1 秒再应用一次，防止被客户端初始化覆盖
 end
 
 addon:RegisterEvent('PLAYER_LOGIN', Initialize)
