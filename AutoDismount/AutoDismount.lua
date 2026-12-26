@@ -16,12 +16,15 @@ local MOUNT_TEXTURE_PATTERNS = {
 	"Ability_Mount_",
 	"INV_Misc_Foot_Kodo",
 	"Spell_Nature_Swiftness",
+	"INV_Misc_Branch_01", -- 新增：自定义坐骑
 }
 
 local MOUNT_TOOLTIP_PATTERNS = {
 	"Increases speed by",
+	"Increases movement speed",
 	"速度提高",
 	"移动速度提高",
+	"移动速度提升",
 }
 
 -- 隐藏 Tooltip，用于 1.12 下识别坐骑 Buff 描述
@@ -56,10 +59,9 @@ local function IsMountErrorMessage(msg)
 end
 
 local function TryDismount()
-	-- 若客户端实现了 Dismount() 接口，直接调用
+	-- 若客户端实现了 Dismount() 接口，先尝试调用，但不提前 return，继续扫描 Buff 兜底
 	if type(Dismount) == "function" then
 		Dismount()
-		return true
 	end
 
 	-- 1.12 兜底：遍历玩家 Buff 槽位，匹配坐骑图标或 Tooltip 加速描述后取消
@@ -77,9 +79,10 @@ local function TryDismount()
 			return true
 		end
 
+		scanTip:SetOwner(UIParent, "ANCHOR_NONE")
 		scanTip:ClearLines()
 		scanTip:SetPlayerBuff(buffIndex)
-		for line = 1, 4 do
+		for line = 1, 6 do
 			local fs = _G and _G["AutoDismountScanTooltipTextLeft" .. line]
 				or (getglobal and getglobal("AutoDismountScanTooltipTextLeft" .. line))
 			local txt = fs and fs:GetText()
