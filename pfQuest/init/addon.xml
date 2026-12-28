@@ -1,0 +1,17 @@
+<Ui xmlns="http://www.blizzard.com/wow/ui/">
+  <Include file="..\compat\pfUI.lua"/>
+  <Include file="..\overwrites.lua"/>
+  <Include file="..\locales.lua"/>
+  <Include file="..\config.lua"/>
+  <Include file="..\slashcmd.lua"/>
+  <Include file="..\database.lua"/>
+  <Include file="..\icons.lua"/>
+  <Include file="..\map.lua"/>
+  <Include file="..\quest.lua"/>
+  <Include file="..\tracker.lua"/>
+  <Include file="..\menu.lua"/>
+</Ui>
+
+
+
+

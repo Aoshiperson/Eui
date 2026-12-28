@@ -1,0 +1,6 @@
+## Interface: 11200
+## Title: Bongos (Emberveil)
+## Notes: Minimalist ActionBar for Emberveil (No SavedVars / No Menus)
+## Author: Tuller (Emberveil Minimal)
+## Version: 1.0-ev
+Bongos.lua

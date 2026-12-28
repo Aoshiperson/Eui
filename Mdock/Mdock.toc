@@ -1,0 +1,6 @@
+## Interface: 11200
+## Title: Mdock - 按钮收纳
+## Notes: 自动收集并整理小地图周围的插件按钮
+## Version: 1.0
+
+Mdock.lua

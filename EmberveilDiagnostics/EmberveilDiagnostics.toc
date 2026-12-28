@@ -1,0 +1,11 @@
+## Interface: 30300
+## Title: Emberveil Diagnostics
+## Version: 1.0
+## Author: ProgFenis
+## Notes: Emberveil Diagnostics configuration shell.
+## Dependencies: !EmberveilDiagnosticsBootstrap
+## SavedVariablesPerCharacter: EmberveilDiagnosticsDB
+
+EmberveilDiagnostics.lua
+
+

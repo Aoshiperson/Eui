@@ -1,0 +1,59 @@
+## Interface: 11200
+## Author: shirsig; Geojak contributors; Emberveil adaptation by AlexBBS
+## OptionalDeps: ShaguTweaks
+## Title: AUX Emberveil
+## Notes: Auction House replacement for Emberveil WoW 1.12.1
+## Version: 1.0
+## X-Emberveil-Port: 2287
+## SavedVariables: aux
+
+libs\package.lua
+libs\T.lua
+
+aux-addon.lua
+util.lua
+control.lua
+color.lua
+gui\core.lua
+frame.lua
+util\persistence.lua
+util\sort.lua
+util\money.lua
+core\cache.lua
+util\info.lua
+core\history.lua
+core\disenchant.lua
+util\filter.lua
+util\completion.lua
+core\slash.lua
+core\scan.lua
+util\scan.lua
+core\stack.lua
+core\post.lua
+core\tooltip.lua
+core\shortcut.lua
+
+gui\listing.lua
+gui\auction_listing.lua
+gui\item_listing.lua
+
+tabs\search\core.lua
+tabs\search\results.lua
+tabs\search\saved.lua
+tabs\search\filter.lua
+tabs\search\frame.lua
+
+tabs\post\core.lua
+tabs\post\frame.lua
+
+tabs\auctions\core.lua
+tabs\auctions\frame.lua
+
+tabs\bids\core.lua
+tabs\bids\frame.lua
+
+core\crafting.lua
+
+localization.lua
+
+

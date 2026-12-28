@@ -1,0 +1,11 @@
+Unsupported argument type: --el api_server_starttime 3777854
+## Interface: 11200
+## Title: BuffTime
+## Notes: Adds mini buff timers under the top right buff icons.
+## Title-zhCN: |CFFFF8000辅助|R BuffTime 精确Buff时间
+## Notes-zhCN: 精确显示Buff与临时附魔时间
+## Title-zhTW: |CFFFF8000輔助|R BuffTime 精確Buff時間
+## Notes-zhTW: 精確顯示Buff與臨時附魔時間
+## X-Repple: 辅助
+
+BuffTime.lua

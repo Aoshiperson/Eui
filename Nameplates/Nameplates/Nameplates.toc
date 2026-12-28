@@ -1,0 +1,9 @@
+## Interface: 11200
+## Title: Nameplates
+## Version: 3.0-emberveil
+## Notes: Clean, zero-library, Emberveil-native nameplates.
+
+config.lua
+core.lua
+combopoints.lua
+auras.lua

@@ -1,0 +1,11 @@
+## Interface: 11200
+## Title: MailPost
+## Notes: 适用于 Emberveil / Unreal Azeroth 的现代邮箱插件：批量收取、21格邮寄、好友与公会收件人选择。
+## Author: MailPost contributors
+## Version: 1.0.20
+## SavedVariables: MailPostDB
+Core.lua
+Inbox.lua
+Send.lua
+UI.lua
+Integration.lua

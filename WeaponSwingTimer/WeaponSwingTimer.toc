@@ -1,0 +1,21 @@
+## Interface: 11200
+## Title: WeaponSwingTimer
+## Title-enUS: WeaponSwingTimer (English)
+## Title-zhCN: WeaponSwingTimer (中文)
+## Title-zhTW: WeaponSwingTimer (中文)
+## Notes: Tracks swing times for melee weapons, Hunter's Auto Shot, and wand's Shoot.
+## Notes-enUS: Tracks swing times for melee weapons, Hunter's Auto Shot, and wand's Shoot.
+## Notes-zhCN: 跟踪近战武器的挥动时间猎人自动射击和魔杖射击。
+## Notes-zhTW: 跟踪近戰武器的揮動時間獵人自動射擊和魔杖射擊。
+## Author: LeftHandGlove, WatchYourSixx
+## Version: 7.1.1-1.12
+## DefaultState: enabled
+
+localization.lua
+WeaponSwingTimer_ranged_DB.lua
+WeaponSwingTimer_Utils.lua
+WeaponSwingTimer_Player.lua
+WeaponSwingTimer_Target.lua
+WeaponSwingTimer_Castbar.lua
+WeaponSwingTimer_Hunter.lua
+WeaponSwingTimer_Core.lua

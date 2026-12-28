@@ -1,0 +1,10 @@
+## Interface: 11200
+## Title: |cff00ff00[界面]|r |cffa335eeExtended Vendor UI Lite|r
+## Title-zhCN: [界面]扩展商人界面 (Emberveil)
+## Title-zhTW: [界面]擴展商人界面 (Emberveil)
+## Version: 2.0.0
+## Notes: Clean extended vendor UI built for Emberveil.
+## Notes-zhCN: 专为 Emberveil 重构的轻量级扩展商人界面插件
+## Notes-zhTW: 專為 Emberveil 重構的輕量級擴展商人界面插件
+
+ExtendedVendorLite.lua

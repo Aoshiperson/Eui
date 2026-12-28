@@ -1,0 +1,10 @@
+## Interface: 11200
+## Title: EV_UnitFrames
+## Notes: Refactored UnitFrames for Emberveil (Player, Target, Target of Target)
+## Title-zhCN:|CFFDD66DD[界面]|REVUF 精简头像增强 (Emberveil重构版)
+## Notes-zhCN:纯 Lua 5.1 重构，仅保留玩家、目标及目标的目标功能
+## Author: Refactored from EN_UnitFrames
+Core.lua
+Player.lua
+Target.lua
+TargetOfTarget.lua

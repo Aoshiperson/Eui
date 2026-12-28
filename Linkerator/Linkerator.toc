@@ -1,0 +1,9 @@
+## Interface: 11200
+## Title: Linkerator
+## Notes: 自动记录见过的物品链接，支持聊天框输入 [物品名] 自动补全与转链（适配 Emberveil）。
+## Author: Custom
+## Version: 1.0
+## SavedVariables: Linkerator_DB
+
+ItemsDB.lua
+Linkerator.lua

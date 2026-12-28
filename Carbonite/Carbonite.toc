@@ -1,0 +1,15 @@
+## Interface: 11200
+## Title: Carbonite Maps - Emberveil
+## Version: 1.12.1-lite
+## Author: No one
+## Notes: Simplified Carbonite Maps for Emberveil (1.12.1)
+## DefaultState: Enabled
+## LoadOnDemand: 0
+
+Locales\locales.xml
+Carbonite.lua
+NxUI.lua
+Data\data.xml
+NxMapData.lua
+NxMap.lua
+Carbonite.xml

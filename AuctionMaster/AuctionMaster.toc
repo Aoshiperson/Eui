@@ -1,0 +1,19 @@
+## Interface: 11200
+## Title: AuctionMaster
+## Notes: Simplified Auction House manager refactored for Emberveil (1.12.1)
+## Author: Udorn (Refactored for Emberveil)
+## Version: 1.0-emberveil
+## SavedVariables: AuctionMasterDB
+
+Core.lua
+ItemKey.lua
+UI.lua
+Statistic.lua
+Disenchant.lua
+TooltipHook.lua
+Scanner.lua
+Sniper.lua
+SearchTab.lua
+Seller.lua
+OwnAuctions.lua
+AuctionHouse.lua

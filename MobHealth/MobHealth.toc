@@ -1,0 +1,6 @@
+## Interface: 11200
+## Title: MobHealth2
+## Notes: Displays current and maximum health numbers for targeted mobs.
+## Version: 2.6c-emberveil
+## SavedVariables: MobHealthDB, MobHealthConfig
+MobHealth.lua

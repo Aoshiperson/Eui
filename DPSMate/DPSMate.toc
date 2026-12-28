@@ -1,0 +1,10 @@
+## Interface: 11200
+## Title: DPSMate
+## Notes: Original DPSMate zhCN parser engine with classic DPSMate UI behaviors for Emberveil (Lua 5.1)
+## Notes-zhCN: 基于原版 DPSMate_ParserZHCN 解析核心，还原经典界面交互（分段/菜单/浮窗/报告/锁定/缩放）
+## Version: 1.1.0-emberveil
+## SavedVariables: DPSMateDB
+
+DPSMate_Core.lua
+DPSMate_ParserZHCN.lua
+DPSMate_UI.lua

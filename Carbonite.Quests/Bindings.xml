@@ -1,0 +1,11 @@
+<Bindings>
+	<Binding name="NxTOGGLEQUESTLIST" header="CarboniteQuests" category="Carbonite">
+		Nx.Quest:ToggleList();
+	</Binding>
+	<Binding name="NxTOGGLEWATCHMINI" category="Carbonite">
+		Nx.NXWatchKeyToggleMini();
+	</Binding>
+	<Binding name="NxWATCHUSEITEM" category="Carbonite">
+		Nx.NXWatchKeyUseItem();
+	</Binding>
+</Bindings>

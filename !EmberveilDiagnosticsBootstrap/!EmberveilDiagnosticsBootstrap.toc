@@ -1,0 +1,10 @@
+## Interface: 30300
+## Title: !Emberveil Diagnostics Bootstrap
+## Version: 1.0
+## Author: ProgFenis
+## Notes: Early error-capture bootstrap for Emberveil Diagnostics.
+## LoadOnDemand: 0
+
+Bootstrap.lua
+
+

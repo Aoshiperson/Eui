@@ -1,0 +1,11 @@
+## Interface: 11200
+## Version: 2.0.0
+## Title: |cff209f9bMoosePortal|r
+## Notes: Auto-invite with keywords (1.12 / Lua 5.1)
+## Notes-zhCN: 基于关键词的自动组队邀请插件 (1.12 / Lua 5.1)
+## Notes-zhTW: 基於關鍵字的自動組隊邀請插件 (1.12 / Lua 5.1)
+## Author: Areko <Edited by Qk> (Refactored for 1.12/Lua5.1)
+
+Locales.lua
+Core.lua
+UI.lua

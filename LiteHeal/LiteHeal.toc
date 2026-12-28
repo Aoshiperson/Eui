@@ -1,0 +1,7 @@
+## Interface: 11200
+## Title: LiteHeal
+## Notes: Lightweight healing raid & party frames for Emberveil 1.12 (Android & PC)
+## Version: 1.0
+
+Config.lua
+LiteHeal.lua
