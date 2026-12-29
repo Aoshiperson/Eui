@@ -64,16 +64,16 @@ local PC_CONFIG = {
   },
 
   -- [颜色] { 红, 绿, 蓝, 透明度 }（取值范围 0~1）
-  COLOR_GRAY                   = { 0.5, 0.5, 0.5 },             -- 离线 / 死亡
-  COLOR_GREEN                  = { 0, 1, 0 },                   -- 宠物 / 未知职业血条
+  COLOR_GRAY                   = { 0.5, 0.5, 0.5 },                     -- 离线 / 死亡
+  COLOR_GREEN                  = { 0, 1, 0 },                           -- 宠物 / 未知职业血条
   COLOR_MY_HEAL_PREDICT        = { 11 / 255, 136 / 255, 105 / 255, 1 }, -- 自己有效治疗预估
   COLOR_OTHER_HEAL_PREDICT     = { 21 / 255, 89 / 255, 72 / 255, 1 },   -- 他人治疗预估
-  COLOR_OVERHEAL_PREDICT       = { 0.85, 0.15, 0.15, 0.75 },    -- 过量治疗预估
-  COLOR_DRAG_HANDLE            = { 0.15, 0.75, 0.25, 0.75 },    -- 拖拽条底色
-  COLOR_GROUP_TITLE            = { 1, 0.82, 0, 1 },             -- 小队标题文字
-  COLOR_HEALTH_DEFICIT         = { 0, 1, 0, 1 },                -- 缺失血量文字
-  COLOR_HOVER_HIGHLIGHT        = { 1, 0.82, 0.1, 0.30 },        -- 鼠标指向底色
-  COLOR_HOVER_BORDER           = { 1, 0.92, 0.4, 0.90 },        -- 鼠标指向细边
+  COLOR_OVERHEAL_PREDICT       = { 0.85, 0.15, 0.15, 0.75 },            -- 过量治疗预估
+  COLOR_DRAG_HANDLE            = { 0.15, 0.75, 0.25, 0.75 },            -- 拖拽条底色
+  COLOR_GROUP_TITLE            = { 1, 0.82, 0, 1 },                     -- 小队标题文字
+  COLOR_HEALTH_DEFICIT         = { 0, 1, 0, 1 },                        -- 缺失血量文字
+  COLOR_HOVER_HIGHLIGHT        = { 1, 0.82, 0.1, 0.30 },                -- 鼠标指向底色
+  COLOR_HOVER_BORDER           = { 1, 0.92, 0.4, 0.90 },                -- 鼠标指向细边
 }
 
 -- ============================================================================
@@ -132,16 +132,16 @@ local ANDROID_CONFIG = {
   },
 
   -- [颜色] { 红, 绿, 蓝, 透明度 }（取值范围 0~1）
-  COLOR_GRAY                   = { 0.5, 0.5, 0.5 },             -- 离线 / 死亡
-  COLOR_GREEN                  = { 0, 1, 0 },                   -- 宠物 / 未知职业血条
+  COLOR_GRAY                   = { 0.5, 0.5, 0.5 },                     -- 离线 / 死亡
+  COLOR_GREEN                  = { 0, 1, 0 },                           -- 宠物 / 未知职业血条
   COLOR_MY_HEAL_PREDICT        = { 11 / 255, 136 / 255, 105 / 255, 1 }, -- 自己有效治疗预估
   COLOR_OTHER_HEAL_PREDICT     = { 21 / 255, 89 / 255, 72 / 255, 1 },   -- 他人治疗预估
-  COLOR_OVERHEAL_PREDICT       = { 0.85, 0.15, 0.15, 0.75 },    -- 过量治疗预估
-  COLOR_DRAG_HANDLE            = { 0.15, 0.75, 0.25, 0.75 },    -- 拖拽条底色
-  COLOR_GROUP_TITLE            = { 1, 0.82, 0, 1 },             -- 小队标题文字
-  COLOR_HEALTH_DEFICIT         = { 0, 1, 0, 1 },                -- 缺失血量文字
-  COLOR_HOVER_HIGHLIGHT        = { 1, 0.82, 0.1, 0.30 },        -- 鼠标指向底色
-  COLOR_HOVER_BORDER           = { 1, 0.92, 0.4, 0.90 },        -- 鼠标指向细边
+  COLOR_OVERHEAL_PREDICT       = { 0.85, 0.15, 0.15, 0.75 },            -- 过量治疗预估
+  COLOR_DRAG_HANDLE            = { 0.15, 0.75, 0.25, 0.75 },            -- 拖拽条底色
+  COLOR_GROUP_TITLE            = { 1, 0.82, 0, 1 },                     -- 小队标题文字
+  COLOR_HEALTH_DEFICIT         = { 0, 1, 0, 1 },                        -- 缺失血量文字
+  COLOR_HOVER_HIGHLIGHT        = { 1, 0.82, 0.1, 0.30 },                -- 鼠标指向底色
+  COLOR_HOVER_BORDER           = { 1, 0.92, 0.4, 0.90 },                -- 鼠标指向细边
 }
 
 -- ============================================================================

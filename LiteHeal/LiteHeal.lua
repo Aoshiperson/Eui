@@ -11,52 +11,7 @@ local BLIZZARD_ICON_DIR   = "Interface\\Icons\\"
 local FEAR_WARD_ICON_KEY  = "spell_holy_excorcism"
 local RAID_MARKER_TEXTURE = "Interface\\TargetingFrame\\UI-RaidTargetingIcons"
 
-local CFG = LiteHealConfig or {}
-local DEFAULT_FONT_PATH            = CFG.DEFAULT_FONT_PATH or "Fonts\\FRIZQT__.TTF"
-local UI_SCALE                     = CFG.UI_SCALE or 1.0
-local FONT_CONFIG                  = CFG.FONT_CONFIG or {}
-local CELL_WIDTH                   = CFG.CELL_WIDTH or 70
-local HEALTH_BAR_HEIGHT            = CFG.HEALTH_BAR_HEIGHT or 38
-local RAID_POWER_BAR_HEIGHT        = CFG.RAID_POWER_BAR_HEIGHT or 4
-local PARTY_POWER_BAR_HEIGHT       = CFG.PARTY_POWER_BAR_HEIGHT or 5
-local GROUP_TITLE_HEIGHT           = CFG.GROUP_TITLE_HEIGHT or 14
-local CELL_BORDER_PADDING          = CFG.CELL_BORDER_PADDING or 2
-local PARTY_PET_GAP_X              = CFG.PARTY_PET_GAP_X or 2
-local PET_HEIGHT_SCALE             = CFG.PET_HEIGHT_SCALE or 0.5
-local NAME_INSET_X                 = CFG.NAME_INSET_X or 3
-local NAME_INSET_Y                 = CFG.NAME_INSET_Y or -3
-local AURA_ICON_SIZE               = CFG.AURA_ICON_SIZE or 11
-local DISPEL_ICON_SIZE             = CFG.DISPEL_ICON_SIZE or 14
-local RAID_MARKER_ICON_SIZE        = CFG.RAID_MARKER_ICON_SIZE or 10
-local RAID_MARKER_ALPHA            = CFG.RAID_MARKER_ALPHA or 0.65
-local DEFAULT_FRAME_X              = CFG.DEFAULT_FRAME_X or 400
-local DEFAULT_FRAME_Y              = CFG.DEFAULT_FRAME_Y or -250
-local DRAG_HANDLE_WIDTH            = CFG.DRAG_HANDLE_WIDTH or 160
-local DRAG_HANDLE_HEIGHT           = CFG.DRAG_HANDLE_HEIGHT or 24
-local AUTO_HIDE_MOBILE_RAID_FRAMES = CFG.AUTO_HIDE_MOBILE_RAID_FRAMES
-
-local MAX_DISPLAYED_DEBUFFS        = CFG.MAX_DISPLAYED_DEBUFFS or 5
-local MAX_DISPLAYED_BUFFS          = CFG.MAX_DISPLAYED_BUFFS or 6
-local MAX_DISPEL_ICONS             = CFG.MAX_DISPEL_ICONS or 3
-local MAX_SCAN_BUFFS               = CFG.MAX_SCAN_BUFFS or 32
-local MAX_SCAN_DEBUFFS             = CFG.MAX_SCAN_DEBUFFS or 16
-local OUT_OF_RANGE_ALPHA           = CFG.OUT_OF_RANGE_ALPHA or 0.45
-local CAST_TARGET_WINDOW_SEC       = CFG.CAST_TARGET_WINDOW_SEC or 0.5
-local HOT_TIMER_INTERVAL_SEC       = CFG.HOT_TIMER_INTERVAL_SEC or 0.2
-local ROSTER_POLL_INTERVAL_SEC     = CFG.ROSTER_POLL_INTERVAL_SEC or 0.5
-local ROSTER_POLL_BATCH_SIZE       = CFG.ROSTER_POLL_BATCH_SIZE or 4
-local FALLBACK_FRAME_DT            = CFG.FALLBACK_FRAME_DT or 0.016
-
-local COLOR_GRAY                   = CFG.COLOR_GRAY or { 0.5, 0.5, 0.5 }
-local COLOR_GREEN                  = CFG.COLOR_GREEN or { 0, 1, 0 }
-local COLOR_MY_HEAL_PREDICT        = CFG.COLOR_MY_HEAL_PREDICT or { 11 / 255, 136 / 255, 105 / 255, 1 }
-local COLOR_OTHER_HEAL_PREDICT     = CFG.COLOR_OTHER_HEAL_PREDICT or { 21 / 255, 89 / 255, 72 / 255, 1 }
-local COLOR_OVERHEAL_PREDICT       = CFG.COLOR_OVERHEAL_PREDICT or { 0.85, 0.15, 0.15, 0.75 }
-local COLOR_DRAG_HANDLE            = CFG.COLOR_DRAG_HANDLE or { 0.15, 0.75, 0.25, 0.75 }
-local COLOR_GROUP_TITLE            = CFG.COLOR_GROUP_TITLE or { 1, 0.82, 0, 1 }
-local COLOR_HEALTH_DEFICIT         = CFG.COLOR_HEALTH_DEFICIT or { 0, 1, 0, 1 }
-local COLOR_HOVER_HIGHLIGHT        = CFG.COLOR_HOVER_HIGHLIGHT or { 1, 0.82, 0.1, 0.30 }
-local COLOR_HOVER_BORDER           = CFG.COLOR_HOVER_BORDER or { 1, 0.92, 0.4, 0.90 }
+local CFG = LiteHealConfig
 
 -- ============================================================================
 -- 2. 本地化文本与输出辅助
@@ -169,41 +124,37 @@ local CLASS_DISPEL_TYPES = {
   SHAMAN  = { Poison = true, Disease = true },
 }
 
-local CLASS_RAID_BUFFS = {
-  PRIEST = {
-    spell_holy_wordfortitude            = 1,
-    spell_holy_prayeroffortitude        = 1,
-    spell_holy_divinespirit             = 1,
-    spell_holy_prayerofspirit           = 1,
-    spell_shadow_antishadow             = 1,
-    spell_holy_prayerofshadowprotection = 1,
-  },
-  MAGE = {
-    spell_holy_magicalsentry   = 1,
-    spell_holy_arcaneintellect = 1,
-  },
-  DRUID = {
-    spell_nature_regeneration  = 1,
-    spell_nature_giftofthewild = 1,
-    spell_nature_thorns        = 1,
-  },
-  PALADIN = {
-    spell_holy_fistofjustice              = 1,
-    spell_holy_greaterblessingofkings     = 1,
-    spell_magic_magearmor                 = 1,
-    spell_magic_greaterblessingofkings    = 1,
-    spell_holy_sealofwisdom               = 1,
-    spell_holy_greaterblessingofwisdom    = 1,
-    spell_holy_sealofsalvation            = 1,
-    spell_holy_greaterblessingofsalvation = 1,
-    spell_holy_prayerofhealing02          = 1,
-    spell_holy_greaterblessingoflight     = 1,
-    spell_nature_lightningshield          = 1,
-    spell_holy_greaterblessingofsanctuary = 1,
-  },
-  WARRIOR = {
-    ability_warrior_battleshout = 1,
-  },
+-- 仅在脱战时显示的长效团队 Buff（复刻 1.15 原生逻辑：脱战显示，进战斗自动隐藏）
+local OUT_OF_COMBAT_ONLY_BUFFS = {
+  -- 牧师：耐力 / 坚韧祷言 / 精神 / 精神祷言 / 暗抗 / 暗抗祷言
+  spell_holy_wordfortitude              = true,
+  spell_holy_prayeroffortitude          = true,
+  spell_holy_divinespirit               = true,
+  spell_holy_prayerofspirit             = true,
+  spell_shadow_antishadow               = true,
+  spell_holy_prayerofshadowprotection   = true,
+  -- 法师：奥术智慧 / 奥术光辉
+  spell_holy_magicalsentry              = true,
+  spell_holy_arcaneintellect            = true,
+  -- 德鲁伊：野性印记（爪子） / 野性赐福 / 荆棘术
+  spell_nature_regeneration             = true,
+  spell_nature_giftofthewild            = true,
+  spell_nature_thorns                   = true,
+  -- 圣骑士：各类小祝福 / 强效祝福
+  spell_holy_fistofjustice              = true,
+  spell_holy_greaterblessingofkings     = true,
+  spell_magic_magearmor                 = true,
+  spell_magic_greaterblessingofkings    = true,
+  spell_holy_sealofwisdom               = true,
+  spell_holy_greaterblessingofwisdom    = true,
+  spell_holy_sealofsalvation            = true,
+  spell_holy_greaterblessingofsalvation = true,
+  spell_holy_prayerofhealing02          = true,
+  spell_holy_greaterblessingoflight     = true,
+  spell_nature_lightningshield          = true,
+  spell_holy_greaterblessingofsanctuary = true,
+  -- 战士：战斗怒吼
+  ability_warrior_battleshout           = true,
 }
 
 local TRACKED_HOT_ICONS = {
@@ -385,7 +336,7 @@ local function ResolveCastTarget(explicitTarget)
     return explicitTarget
   end
   if addonState.pendingCastTarget
-    and (GetTime() - addonState.pendingCastTargetTime) <= CAST_TARGET_WINDOW_SEC then
+    and (GetTime() - addonState.pendingCastTargetTime) <= CFG.CAST_TARGET_WINDOW_SEC then
     return addonState.pendingCastTarget
   end
   if UnitExists("mouseover") and UnitCanAssist("player", "mouseover") then
@@ -403,30 +354,42 @@ end
 -- 6. HoT 追踪与治疗预估
 -- ============================================================================
 
-local function CollectLiveHots(unitId, outputList)
+local function CollectLiveHotsAndFearWard(unitId, outputList)
   local count = 0
+  local fearWardTexture = nil
   local auraIndex
-  for auraIndex = 1, MAX_SCAN_BUFFS do
+  for auraIndex = 1, CFG.MAX_SCAN_BUFFS do
     local texture, stackCount, _, duration, expirationTime, caster = ReadUnitAura(unitId, auraIndex, "HELPFUL")
     if not texture then break end
     local iconKey = ExtractIconKey(texture)
-    if iconKey and TRACKED_HOT_ICONS[iconKey] then
-      local liveTimer = nil
-      if caster == "player" and duration and duration > 0 and expirationTime and expirationTime > 0 then
-        liveTimer = {
-          start    = expirationTime - duration,
-          duration = duration,
-        }
+    if iconKey then
+      if iconKey == FEAR_WARD_ICON_KEY then
+        fearWardTexture = texture
+      elseif TRACKED_HOT_ICONS[iconKey] then
+        count = count + 1
+        local entry = outputList[count]
+        if not entry then
+          entry = {}
+          outputList[count] = entry
+        end
+        entry.texture = texture
+        entry.stackCount = stackCount
+        if caster == "player" and duration and duration > 0 and expirationTime and expirationTime > 0 then
+          local timer = entry.timerStore
+          if not timer then
+            timer = {}
+            entry.timerStore = timer
+          end
+          timer.start = expirationTime - duration
+          timer.duration = duration
+          entry.liveTimer = timer
+        else
+          entry.liveTimer = nil
+        end
       end
-      count = count + 1
-      outputList[count] = {
-        texture    = texture,
-        stackCount = stackCount,
-        liveTimer  = liveTimer,
-      }
     end
   end
-  return count
+  return count, fearWardTexture
 end
 
 local function UpdateHealPredictions()
@@ -447,7 +410,7 @@ local function UpdateHealPredictions()
       end
     end
 
-    local barWidth = cell.width - CELL_BORDER_PADDING
+    local barWidth = cell.width - CFG.CELL_BORDER_PADDING
     local maxHealth = cell.maxHealth or 1
     local currentWidth = barWidth * math.min(1, math.max(0, (cell.currentHealth or 0) / maxHealth))
 
@@ -529,8 +492,8 @@ local function CreateTextureLayer(parent, drawLayer, texturePath, texCoord)
 end
 
 local function CreateFontLabel(parent, fontKeyOrSize, justifyH)
-  local cfg = type(fontKeyOrSize) == "string" and FONT_CONFIG[fontKeyOrSize] or nil
-  local fontPath = (cfg and cfg.path) or DEFAULT_FONT_PATH
+  local cfg = type(fontKeyOrSize) == "string" and CFG.FONT_CONFIG[fontKeyOrSize] or nil
+  local fontPath = (cfg and cfg.path) or CFG.DEFAULT_FONT_PATH
   local fontSize = (cfg and cfg.size) or (type(fontKeyOrSize) == "number" and fontKeyOrSize) or 10
   local fontFlags = (cfg and cfg.flags) or ""
 
@@ -589,7 +552,7 @@ local function ShowUnitContextMenu(cell)
 end
 
 local function SetCellHeight(cell, healthHeight, powerBarHeight)
-  local cellHeight = CELL_BORDER_PADDING + healthHeight + powerBarHeight
+  local cellHeight = CFG.CELL_BORDER_PADDING + healthHeight + powerBarHeight
   if cell.height == cellHeight and cell.powerBarHeight == powerBarHeight then return end
   cell.height = cellHeight
   cell.powerBarHeight = powerBarHeight
@@ -602,45 +565,45 @@ local function SetCellHeight(cell, healthHeight, powerBarHeight)
 end
 
 local function CreateUnitCell(cellIndex, cellPool, parentFrame, namePrefix, powerBarHeight)
-  local cellHeight = CELL_BORDER_PADDING + HEALTH_BAR_HEIGHT + powerBarHeight
+  local cellHeight = CFG.CELL_BORDER_PADDING + CFG.HEALTH_BAR_HEIGHT + powerBarHeight
   local cell = CreateFrame("Button", namePrefix .. cellIndex, parentFrame)
-  cell.width = CELL_WIDTH
+  cell.width = CFG.CELL_WIDTH
   cell.height = cellHeight
   cell.powerBarHeight = powerBarHeight
-  cell:SetWidth(CELL_WIDTH)
+  cell:SetWidth(CFG.CELL_WIDTH)
   cell:SetHeight(cellHeight)
 
   CreateTextureLayer(cell, "BACKGROUND", ADDON_TEXTURE_DIR .. "bar-hp-bg", { 0, 1, 0, 34 / 64 }):SetAllPoints(cell)
 
   -- 生命条与治疗预估
   cell.healthFrame = CreateFrame("Frame", nil, cell)
-  cell.healthFrame:SetWidth(CELL_WIDTH - CELL_BORDER_PADDING)
-  cell.healthFrame:SetHeight(HEALTH_BAR_HEIGHT)
+  cell.healthFrame:SetWidth(CFG.CELL_WIDTH - CFG.CELL_BORDER_PADDING)
+  cell.healthFrame:SetHeight(CFG.HEALTH_BAR_HEIGHT)
   cell.healthFrame:SetPoint("TOPLEFT", cell, "TOPLEFT", 1, -1)
 
   cell.healthFill = CreateTextureLayer(cell.healthFrame, "ARTWORK", ADDON_TEXTURE_DIR .. "Raid-Bar-Hp-Fill.blp")
 
   cell.myHealBar = CreateTextureLayer(cell.healthFrame, "OVERLAY", ADDON_TEXTURE_DIR .. "bar-hp-fill")
   cell.myHealBar:SetVertexColor(
-    COLOR_MY_HEAL_PREDICT[1], COLOR_MY_HEAL_PREDICT[2], COLOR_MY_HEAL_PREDICT[3], COLOR_MY_HEAL_PREDICT[4]
+    CFG.COLOR_MY_HEAL_PREDICT[1], CFG.COLOR_MY_HEAL_PREDICT[2], CFG.COLOR_MY_HEAL_PREDICT[3], CFG.COLOR_MY_HEAL_PREDICT[4]
   )
   cell.myHealBar:Hide()
 
   cell.otherHealBar = CreateTextureLayer(cell.healthFrame, "OVERLAY", ADDON_TEXTURE_DIR .. "bar-hp-fill")
   cell.otherHealBar:SetVertexColor(
-    COLOR_OTHER_HEAL_PREDICT[1], COLOR_OTHER_HEAL_PREDICT[2], COLOR_OTHER_HEAL_PREDICT[3], COLOR_OTHER_HEAL_PREDICT[4]
+    CFG.COLOR_OTHER_HEAL_PREDICT[1], CFG.COLOR_OTHER_HEAL_PREDICT[2], CFG.COLOR_OTHER_HEAL_PREDICT[3], CFG.COLOR_OTHER_HEAL_PREDICT[4]
   )
   cell.otherHealBar:Hide()
 
   cell.overhealBar = CreateTextureLayer(cell.healthFrame, "OVERLAY", ADDON_TEXTURE_DIR .. "bar-hp-fill")
   cell.overhealBar:SetVertexColor(
-    COLOR_OVERHEAL_PREDICT[1], COLOR_OVERHEAL_PREDICT[2], COLOR_OVERHEAL_PREDICT[3], COLOR_OVERHEAL_PREDICT[4]
+    CFG.COLOR_OVERHEAL_PREDICT[1], CFG.COLOR_OVERHEAL_PREDICT[2], CFG.COLOR_OVERHEAL_PREDICT[3], CFG.COLOR_OVERHEAL_PREDICT[4]
   )
   cell.overhealBar:Hide()
 
   -- 能量条
   cell.powerFrame = CreateFrame("Frame", nil, cell)
-  cell.powerFrame:SetWidth(CELL_WIDTH - CELL_BORDER_PADDING)
+  cell.powerFrame:SetWidth(CFG.CELL_WIDTH - CFG.CELL_BORDER_PADDING)
   cell.powerFrame:SetHeight(powerBarHeight)
   cell.powerFrame:SetPoint("TOPLEFT", cell.healthFrame, "BOTTOMLEFT", 0, 0)
   CreateTextureLayer(cell.powerFrame, "BACKGROUND", ADDON_TEXTURE_DIR .. "bar-resource-bg", { 0, 1, 0, 7 / 8 })
@@ -649,7 +612,7 @@ local function CreateUnitCell(cellIndex, cellPool, parentFrame, namePrefix, powe
 
   -- 覆盖层（驱散高亮、选中框、文字、光环槽位）
   local overlayFrame = CreateFrame("Frame", nil, cell)
-  overlayFrame:SetWidth(CELL_WIDTH)
+  overlayFrame:SetWidth(CFG.CELL_WIDTH)
   overlayFrame:SetHeight(cellHeight)
   overlayFrame:SetPoint("TOPLEFT", cell, "TOPLEFT", 0, 0)
   overlayFrame:SetFrameLevel(cell:GetFrameLevel() + 3)
@@ -658,7 +621,7 @@ local function CreateUnitCell(cellIndex, cellPool, parentFrame, namePrefix, powe
   cell.hoverHighlight = CreateTextureLayer(overlayFrame, "BACKGROUND", SOLID_WHITE_TEXTURE)
   cell.hoverHighlight:SetAllPoints(overlayFrame)
   cell.hoverHighlight:SetVertexColor(
-    COLOR_HOVER_HIGHLIGHT[1], COLOR_HOVER_HIGHLIGHT[2], COLOR_HOVER_HIGHLIGHT[3], COLOR_HOVER_HIGHLIGHT[4]
+    CFG.COLOR_HOVER_HIGHLIGHT[1], CFG.COLOR_HOVER_HIGHLIGHT[2], CFG.COLOR_HOVER_HIGHLIGHT[3], CFG.COLOR_HOVER_HIGHLIGHT[4]
   )
   cell.hoverHighlight:Hide()
 
@@ -686,7 +649,7 @@ local function CreateUnitCell(cellIndex, cellPool, parentFrame, namePrefix, powe
   local hIdx
   for hIdx = 2, 5 do
     cell.hoverTextures[hIdx]:SetVertexColor(
-      COLOR_HOVER_BORDER[1], COLOR_HOVER_BORDER[2], COLOR_HOVER_BORDER[3], COLOR_HOVER_BORDER[4]
+      CFG.COLOR_HOVER_BORDER[1], CFG.COLOR_HOVER_BORDER[2], CFG.COLOR_HOVER_BORDER[3], CFG.COLOR_HOVER_BORDER[4]
     )
     cell.hoverTextures[hIdx]:Hide()
   end
@@ -708,25 +671,25 @@ local function CreateUnitCell(cellIndex, cellPool, parentFrame, namePrefix, powe
   cell.targetBorder:Hide()
 
   cell.nameText = CreateFontLabel(overlayFrame, "unitName", "LEFT")
-  cell.nameText:SetWidth(CELL_WIDTH - 6)
-  cell.nameText:SetPoint("TOPLEFT", overlayFrame, "TOPLEFT", NAME_INSET_X, NAME_INSET_Y)
+  cell.nameText:SetWidth(CFG.CELL_WIDTH - 6)
+  cell.nameText:SetPoint("TOPLEFT", overlayFrame, "TOPLEFT", CFG.NAME_INSET_X, CFG.NAME_INSET_Y)
 
   cell.statusText = CreateFontLabel(overlayFrame, "unitStatus", "CENTER")
-  cell.statusText:SetWidth(CELL_WIDTH - 6)
+  cell.statusText:SetWidth(CFG.CELL_WIDTH - 6)
   cell.statusText:SetPoint("BOTTOM", overlayFrame, "BOTTOM", -6, cellHeight / 3)
   cell.statusText:Hide()
 
   -- 防护恐惧结界图标（常驻左中，裁边）
   cell.fearWardIcon = CreateTextureLayer(overlayFrame, "ARTWORK", nil, { 0.08, 0.92, 0.08, 0.92 })
-  cell.fearWardIcon:SetWidth(AURA_ICON_SIZE)
-  cell.fearWardIcon:SetHeight(AURA_ICON_SIZE)
+  cell.fearWardIcon:SetWidth(CFG.AURA_ICON_SIZE)
+  cell.fearWardIcon:SetHeight(CFG.AURA_ICON_SIZE)
   cell.fearWardIcon:Hide()
 
   -- 团队目标标记图标（右中）
   cell.raidMarkerIcon = CreateTextureLayer(overlayFrame, "OVERLAY", RAID_MARKER_TEXTURE)
-  cell.raidMarkerIcon:SetAlpha(RAID_MARKER_ALPHA)
-  cell.raidMarkerIcon:SetWidth(RAID_MARKER_ICON_SIZE)
-  cell.raidMarkerIcon:SetHeight(RAID_MARKER_ICON_SIZE)
+  cell.raidMarkerIcon:SetAlpha(CFG.RAID_MARKER_ALPHA)
+  cell.raidMarkerIcon:SetWidth(CFG.RAID_MARKER_ICON_SIZE)
+  cell.raidMarkerIcon:SetHeight(CFG.RAID_MARKER_ICON_SIZE)
   cell.raidMarkerIcon:SetPoint("LEFT", overlayFrame, "LEFT", -3, 5)
   cell.raidMarkerIcon:Hide()
 
@@ -734,10 +697,10 @@ local function CreateUnitCell(cellIndex, cellPool, parentFrame, namePrefix, powe
   cell.debuffSlots = {}
   cell.dispelIcons = {}
   local i
-  for i = 1, MAX_DISPEL_ICONS do
+  for i = 1, CFG.MAX_DISPEL_ICONS do
     local dispelIcon = CreateTextureLayer(overlayFrame, "ARTWORK", ADDON_TEXTURE_DIR .. "raidframe")
-    dispelIcon:SetWidth(DISPEL_ICON_SIZE)
-    dispelIcon:SetHeight(DISPEL_ICON_SIZE)
+    dispelIcon:SetWidth(CFG.DISPEL_ICON_SIZE)
+    dispelIcon:SetHeight(CFG.DISPEL_ICON_SIZE)
     dispelIcon:Hide()
     cell.dispelIcons[i] = dispelIcon
   end
@@ -765,9 +728,17 @@ local function CreateUnitCell(cellIndex, cellPool, parentFrame, namePrefix, powe
     end
   end)
 
-  cell:SetScript("OnEnter", function()
+  local function SetHovered(isHovered)
     local i
-    for i = 1, 5 do cell.hoverTextures[i]:Show() end
+    if isHovered then
+      for i = 1, 5 do cell.hoverTextures[i]:Show() end
+    else
+      for i = 1, 5 do cell.hoverTextures[i]:Hide() end
+    end
+  end
+
+  cell:SetScript("OnEnter", function()
+    SetHovered(true)
     if GameTooltip and cell.unit and not cell.fakeUnit then
       GameTooltip:SetOwner(cell, "ANCHOR_RIGHT")
       pcall(GameTooltip.SetUnit, GameTooltip, cell.unit)
@@ -776,14 +747,12 @@ local function CreateUnitCell(cellIndex, cellPool, parentFrame, namePrefix, powe
   end)
 
   cell:SetScript("OnLeave", function()
-    local i
-    for i = 1, 5 do cell.hoverTextures[i]:Hide() end
+    SetHovered(false)
     if GameTooltip then GameTooltip:Hide() end
   end)
 
   cell:SetScript("OnHide", function()
-    local i
-    for i = 1, 5 do cell.hoverTextures[i]:Hide() end
+    SetHovered(false)
   end)
 
   cell:Hide()
@@ -860,14 +829,14 @@ local function UpdateCellVitals(cell)
   cell.currentHealth = isDead and 0 or health
   cell.maxHealth = maxHealth
 
-  UpdateStatusBarFill(cell.healthFill, CELL_WIDTH - CELL_BORDER_PADDING, cell.currentHealth, maxHealth)
-  local healthColor = not isConnected and COLOR_GRAY
+  UpdateStatusBarFill(cell.healthFill, CFG.CELL_WIDTH - CFG.CELL_BORDER_PADDING, cell.currentHealth, maxHealth)
+  local healthColor = not isConnected and CFG.COLOR_GRAY
     or (isPlayerUnit and classToken and CLASS_COLORS[string.upper(classToken)])
-    or COLOR_GREEN
+    or CFG.COLOR_GREEN
   cell.healthFill:SetVertexColor(healthColor[1], healthColor[2], healthColor[3], 1)
 
-  UpdateStatusBarFill(cell.powerFill, CELL_WIDTH - CELL_BORDER_PADDING, power, maxPower)
-  local powerColor = POWER_COLORS[powerType] or COLOR_GRAY
+  UpdateStatusBarFill(cell.powerFill, CFG.CELL_WIDTH - CFG.CELL_BORDER_PADDING, power, maxPower)
+  local powerColor = POWER_COLORS[powerType] or CFG.COLOR_GRAY
   cell.powerFill:SetVertexColor(powerColor[1], powerColor[2], powerColor[3], 1)
 
   if cell.cachedName ~= unitName then
@@ -878,16 +847,16 @@ local function UpdateCellVitals(cell)
   cell.nameText:SetTextColor(nameBrightness, nameBrightness, nameBrightness, 1)
 
   if not isConnected then
-    cell.statusText:SetTextColor(COLOR_GRAY[1], COLOR_GRAY[2], COLOR_GRAY[3], 1)
+    cell.statusText:SetTextColor(CFG.COLOR_GRAY[1], CFG.COLOR_GRAY[2], CFG.COLOR_GRAY[3], 1)
     cell.statusText:SetText(LOCALE_STRINGS.OFFLINE)
     cell.statusText:Show()
   elseif isDead then
-    cell.statusText:SetTextColor(COLOR_GRAY[1], COLOR_GRAY[2], COLOR_GRAY[3], 1)
+    cell.statusText:SetTextColor(CFG.COLOR_GRAY[1], CFG.COLOR_GRAY[2], CFG.COLOR_GRAY[3], 1)
     cell.statusText:SetText(LOCALE_STRINGS.DEAD)
     cell.statusText:Show()
   elseif maxHealth - health > 0 then
     cell.statusText:SetTextColor(
-      COLOR_HEALTH_DEFICIT[1], COLOR_HEALTH_DEFICIT[2], COLOR_HEALTH_DEFICIT[3], COLOR_HEALTH_DEFICIT[4]
+      CFG.COLOR_HEALTH_DEFICIT[1], CFG.COLOR_HEALTH_DEFICIT[2], CFG.COLOR_HEALTH_DEFICIT[3], CFG.COLOR_HEALTH_DEFICIT[4]
     )
     cell.statusText:SetText("-" .. (maxHealth - health))
     cell.statusText:Show()
@@ -895,7 +864,7 @@ local function UpdateCellVitals(cell)
     cell.statusText:Hide()
   end
 
-  cell:SetAlpha(isOutOfRange and OUT_OF_RANGE_ALPHA or 1)
+  cell:SetAlpha(isOutOfRange and CFG.OUT_OF_RANGE_ALPHA or 1)
 end
 
 local function PositionAuraSlot(cell, slotFrame, slotIndex, alignRight, iconSize, borderOffset)
@@ -906,6 +875,27 @@ local function PositionAuraSlot(cell, slotFrame, slotIndex, alignRight, iconSize
   local offsetY = 2 + cell.powerBarHeight + borderOffset + row * iconSize
   slotFrame:ClearAllPoints()
   slotFrame:SetPoint(anchorPoint, cell.overlayFrame, anchorPoint, offsetX, offsetY)
+end
+
+local function GetOrCreateAuraSlot(cell, slotList, slotIndex, withTimer)
+  local auraSlot = slotList[slotIndex]
+  if not auraSlot then
+    auraSlot = CreateFrame("Frame", nil, cell.overlayFrame)
+    auraSlot:SetWidth(CFG.AURA_ICON_SIZE)
+    auraSlot:SetHeight(CFG.AURA_ICON_SIZE)
+    auraSlot.icon = CreateTextureLayer(auraSlot, "ARTWORK", nil)
+    auraSlot.icon:SetAllPoints(auraSlot)
+    auraSlot.icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
+    if withTimer then
+      auraSlot.timerText = CreateFontLabel(auraSlot, "auraTimer", "CENTER")
+      auraSlot.timerText:SetTextColor(1, 0, 0, 1)
+      auraSlot.timerText:SetPoint("CENTER", auraSlot, "CENTER", 0, 0)
+    end
+    auraSlot.stackText = CreateFontLabel(auraSlot, "auraCount", "RIGHT")
+    auraSlot.stackText:SetPoint("BOTTOMRIGHT", auraSlot, "BOTTOMRIGHT", 1, -1)
+    slotList[slotIndex] = auraSlot
+  end
+  return auraSlot
 end
 
 local function UpdateCellAuras(cell)
@@ -922,7 +912,7 @@ local function UpdateCellAuras(cell)
     debuffCount = table.getn(fake.debuffs)
   else
     local i
-    for i = 1, MAX_SCAN_DEBUFFS do
+    for i = 1, CFG.MAX_SCAN_DEBUFFS do
       local texture, stackCount, dispelType = ReadUnitAura(cell.unit, i, "HARMFUL")
       if not texture then break end
       debuffCount = debuffCount + 1
@@ -969,18 +959,18 @@ local function UpdateCellAuras(cell)
     local dispelType = addonState.scratchDebuffs[i].dispelType
     if dispelType and DISPEL_ICON_COORDS[dispelType] and not flaggedDispels[dispelType]
       and (fake or (playerDispels and playerDispels[dispelType]))
-      and dispelShownCount < MAX_DISPEL_ICONS then
+      and dispelShownCount < CFG.MAX_DISPEL_ICONS then
       dispelShownCount = dispelShownCount + 1
       flaggedDispels[dispelType] = true
       local dispelIcon = cell.dispelIcons[dispelShownCount]
       local texCoord = DISPEL_ICON_COORDS[dispelType]
       dispelIcon:SetTexCoord(texCoord[1], texCoord[2], texCoord[3], texCoord[4])
       dispelIcon:ClearAllPoints()
-      dispelIcon:SetPoint("TOPRIGHT", cell.overlayFrame, "TOPRIGHT", -3 - (dispelShownCount - 1) * DISPEL_ICON_SIZE, -2)
+      dispelIcon:SetPoint("TOPRIGHT", cell.overlayFrame, "TOPRIGHT", -3 - (dispelShownCount - 1) * CFG.DISPEL_ICON_SIZE, -2)
       dispelIcon:Show()
     end
   end
-  for i = dispelShownCount + 1, MAX_DISPEL_ICONS do
+  for i = dispelShownCount + 1, CFG.MAX_DISPEL_ICONS do
     cell.dispelIcons[i]:Hide()
   end
 
@@ -996,23 +986,12 @@ local function UpdateCellAuras(cell)
     end
   end
 
-  local shownDebuffCount = math.min(MAX_DISPLAYED_DEBUFFS, orderedCount)
+  local shownDebuffCount = math.min(CFG.MAX_DISPLAYED_DEBUFFS, orderedCount)
   for i = 1, shownDebuffCount do
-    local auraSlot = cell.debuffSlots[i]
-    if not auraSlot then
-      auraSlot = CreateFrame("Frame", nil, cell.overlayFrame)
-      auraSlot:SetWidth(AURA_ICON_SIZE)
-      auraSlot:SetHeight(AURA_ICON_SIZE)
-      auraSlot.icon = CreateTextureLayer(auraSlot, "ARTWORK", nil)
-      auraSlot.icon:SetAllPoints(auraSlot)
-      auraSlot.icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
-      auraSlot.stackText = CreateFontLabel(auraSlot, "auraCount", "RIGHT")
-      auraSlot.stackText:SetPoint("BOTTOMRIGHT", auraSlot, "BOTTOMRIGHT", 1, -1)
-      cell.debuffSlots[i] = auraSlot
-    end
+    local auraSlot = GetOrCreateAuraSlot(cell, cell.debuffSlots, i, false)
 
     local debuffInfo = addonState.scratchOrderedDebuffs[i]
-    PositionAuraSlot(cell, auraSlot, i, false, AURA_ICON_SIZE, borderOffset)
+    PositionAuraSlot(cell, auraSlot, i, false, CFG.AURA_ICON_SIZE, borderOffset)
     auraSlot.icon:SetTexture(debuffInfo.texture)
     if debuffInfo.stackCount > 1 then
       auraSlot.stackText:SetText(debuffInfo.stackCount)
@@ -1026,34 +1005,24 @@ local function UpdateCellAuras(cell)
     cell.debuffSlots[i]:Hide()
   end
 
-  -- HoTs 与脱战团队 Buff
-  local hotCount = fake and table.getn(fake.hots)
-    or (cell.unit and CollectLiveHots(cell.unit, addonState.activeHotList) or 0)
+  -- HoTs、常驻防恐与 1.15 原生 Buff 显隐逻辑（HELPFUL 单次扫描合并 HoT + 防恐）
+  local hotCount, fearWardTexture = 0, nil
+  if fake then
+    hotCount = table.getn(fake.hots)
+  elseif cell.unit then
+    hotCount, fearWardTexture = CollectLiveHotsAndFearWard(cell.unit, addonState.activeHotList)
+  end
   local hotList = fake and fake.hots or addonState.activeHotList
   ClearTable(addonState.scratchSeenIcons)
   cell.hasActiveHot = nil
 
   local buffShownCount = 0
-  for i = 1, math.min(MAX_DISPLAYED_BUFFS, hotCount) do
+  for i = 1, math.min(CFG.MAX_DISPLAYED_BUFFS, hotCount) do
     buffShownCount = buffShownCount + 1
     local hotItem = hotList[i]
-    local auraSlot = cell.buffSlots[buffShownCount]
-    if not auraSlot then
-      auraSlot = CreateFrame("Frame", nil, cell.overlayFrame)
-      auraSlot:SetWidth(AURA_ICON_SIZE)
-      auraSlot:SetHeight(AURA_ICON_SIZE)
-      auraSlot.icon = CreateTextureLayer(auraSlot, "ARTWORK", nil)
-      auraSlot.icon:SetAllPoints(auraSlot)
-      auraSlot.icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
-      auraSlot.timerText = CreateFontLabel(auraSlot, "auraTimer", "CENTER")
-      auraSlot.timerText:SetTextColor(1, 0, 0, 1) -- 例如亮黄色（R, G, B, 透明度）
-      auraSlot.timerText:SetPoint("CENTER", auraSlot, "CENTER", 0, 0)
-      auraSlot.stackText = CreateFontLabel(auraSlot, "auraCount", "RIGHT")
-      auraSlot.stackText:SetPoint("BOTTOMRIGHT", auraSlot, "BOTTOMRIGHT", 1, -1)
-      cell.buffSlots[buffShownCount] = auraSlot
-    end
+    local auraSlot = GetOrCreateAuraSlot(cell, cell.buffSlots, buffShownCount, true)
 
-    PositionAuraSlot(cell, auraSlot, buffShownCount, true, AURA_ICON_SIZE, borderOffset)
+    PositionAuraSlot(cell, auraSlot, buffShownCount, true, CFG.AURA_ICON_SIZE, borderOffset)
     auraSlot.icon:SetTexture(hotItem.texture)
     local iconKey = ExtractIconKey(hotItem.texture)
     if iconKey then addonState.scratchSeenIcons[iconKey] = true end
@@ -1072,37 +1041,21 @@ local function UpdateCellAuras(cell)
     end
   end
 
-  local fearWardTexture = nil
   if not fake and cell.unit then
-    local scanRaidBuffs = not addonState.inCombat
-    for i = 1, MAX_SCAN_BUFFS do
-      local texture, stackCount = ReadUnitAura(cell.unit, i, "HELPFUL")
+    -- 复刻 1.15 原生团队框 Buff 显隐逻辑：仅扫描 HELPFUL|RAID，战斗中隐藏长效团队 Buff
+    for i = 1, CFG.MAX_SCAN_BUFFS do
+      if buffShownCount >= CFG.MAX_DISPLAYED_BUFFS then break end
+      local texture, stackCount = ReadUnitAura(cell.unit, i, "HELPFUL|RAID")
       if not texture then break end
       local iconKey = ExtractIconKey(texture)
-      if iconKey == FEAR_WARD_ICON_KEY then
-        fearWardTexture = texture
-        if not scanRaidBuffs or buffShownCount >= MAX_DISPLAYED_BUFFS then break end
-      elseif scanRaidBuffs and buffShownCount < MAX_DISPLAYED_BUFFS
-        and iconKey and not addonState.scratchSeenIcons[iconKey] then
+      if iconKey and iconKey ~= FEAR_WARD_ICON_KEY
+        and not addonState.scratchSeenIcons[iconKey]
+        and not (addonState.inCombat and OUT_OF_COMBAT_ONLY_BUFFS[iconKey]) then
         addonState.scratchSeenIcons[iconKey] = true
         buffShownCount = buffShownCount + 1
-        local auraSlot = cell.buffSlots[buffShownCount]
-        if not auraSlot then
-          auraSlot = CreateFrame("Frame", nil, cell.overlayFrame)
-          auraSlot:SetWidth(AURA_ICON_SIZE)
-          auraSlot:SetHeight(AURA_ICON_SIZE)
-          auraSlot.icon = CreateTextureLayer(auraSlot, "ARTWORK", nil)
-          auraSlot.icon:SetAllPoints(auraSlot)
-          auraSlot.icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
-          auraSlot.timerText = CreateFontLabel(auraSlot, "auraTimer", "CENTER")
-          auraSlot.timerText:SetTextColor(1, 0, 0, 1)
-          auraSlot.timerText:SetPoint("CENTER", auraSlot, "CENTER", 0, 0)
-          auraSlot.stackText = CreateFontLabel(auraSlot, "auraCount", "RIGHT")
-          auraSlot.stackText:SetPoint("BOTTOMRIGHT", auraSlot, "BOTTOMRIGHT", 1, -1)
-          cell.buffSlots[buffShownCount] = auraSlot
-        end
+        local auraSlot = GetOrCreateAuraSlot(cell, cell.buffSlots, buffShownCount, true)
 
-        PositionAuraSlot(cell, auraSlot, buffShownCount, true, AURA_ICON_SIZE, borderOffset)
+        PositionAuraSlot(cell, auraSlot, buffShownCount, true, CFG.AURA_ICON_SIZE, borderOffset)
         auraSlot.icon:SetTexture(texture)
         if stackCount > 1 then
           auraSlot.stackText:SetText(stackCount)
@@ -1349,7 +1302,7 @@ local function RefreshUnitRoster()
     end
   end
 
-  local titleHeight = addonState.showGroupTitles and GROUP_TITLE_HEIGHT or 0
+  local titleHeight = addonState.showGroupTitles and CFG.GROUP_TITLE_HEIGHT or 0
   local borderPad = addonState.showGroupBorders and 2 or 0
   local offsetX, usedGroupCount, raidCellCursor, maxGroupHeight = 0, 0, 0, 0
 
@@ -1376,22 +1329,22 @@ local function RefreshUnitRoster()
       local groupFrame = addonState.raidGroups[groupIndex]
       if not groupFrame then
         groupFrame = CreateFrame("Frame", "LiteHealGrp" .. groupIndex, addonState.raidRoot)
-        groupFrame:SetWidth(CELL_WIDTH)
+        groupFrame:SetWidth(CFG.CELL_WIDTH)
         groupFrame.background = CreateTextureLayer(groupFrame, "BACKGROUND", ADDON_TEXTURE_DIR .. "group-bg", { 0, 28 / 32, 0, 26 / 32 })
         groupFrame.background:SetPoint("TOPLEFT", groupFrame, "TOPLEFT", -2, 2)
         groupFrame.background:SetPoint("BOTTOMRIGHT", groupFrame, "BOTTOMRIGHT", 2, -3)
         groupFrame.titleText = CreateFontLabel(groupFrame, "groupTitle", "CENTER")
         groupFrame.titleText:SetPoint("TOP", groupFrame, "TOP", 0, -1)
-        groupFrame.titleText:SetWidth(CELL_WIDTH)
-        groupFrame.titleText:SetTextColor(COLOR_GROUP_TITLE[1], COLOR_GROUP_TITLE[2], COLOR_GROUP_TITLE[3], COLOR_GROUP_TITLE[4])
+        groupFrame.titleText:SetWidth(CFG.CELL_WIDTH)
+        groupFrame.titleText:SetTextColor(CFG.COLOR_GROUP_TITLE[1], CFG.COLOR_GROUP_TITLE[2], CFG.COLOR_GROUP_TITLE[3], CFG.COLOR_GROUP_TITLE[4])
         groupFrame.titleText:SetText(string.format(LOCALE_STRINGS.GROUP, groupIndex))
         addonState.raidGroups[groupIndex] = groupFrame
       end
 
-      local playerRaidHeight = CELL_BORDER_PADDING + HEALTH_BAR_HEIGHT + RAID_POWER_BAR_HEIGHT
-      local petRaidHeight = math.floor(playerRaidHeight * PET_HEIGHT_SCALE)
-      local petRaidPowerHeight = math.min(RAID_POWER_BAR_HEIGHT, math.max(2, math.floor(RAID_POWER_BAR_HEIGHT * PET_HEIGHT_SCALE)))
-      local petRaidHealthHeight = math.max(1, petRaidHeight - CELL_BORDER_PADDING - petRaidPowerHeight)
+      local playerRaidHeight = CFG.CELL_BORDER_PADDING + CFG.HEALTH_BAR_HEIGHT + CFG.RAID_POWER_BAR_HEIGHT
+      local petRaidHeight = math.floor(playerRaidHeight * CFG.PET_HEIGHT_SCALE)
+      local petRaidPowerHeight = math.min(CFG.RAID_POWER_BAR_HEIGHT, math.max(2, math.floor(CFG.RAID_POWER_BAR_HEIGHT * CFG.PET_HEIGHT_SCALE)))
+      local petRaidHealthHeight = math.max(1, petRaidHeight - CFG.CELL_BORDER_PADDING - petRaidPowerHeight)
       local totalRows = memberCount + petCount
       local groupHeight = titleHeight + memberCount * playerRaidHeight + petCount * petRaidHeight
       groupFrame:ClearAllPoints()
@@ -1408,11 +1361,11 @@ local function RefreshUnitRoster()
         local entry = isPetRow and subgroupPets[rowIndex - memberCount] or memberList[rowIndex]
         raidCellCursor = raidCellCursor + 1
         local cell = addonState.raidCells[raidCellCursor]
-          or CreateUnitCell(raidCellCursor, addonState.raidCells, addonState.raidRoot, "LiteHealCell", RAID_POWER_BAR_HEIGHT)
+          or CreateUnitCell(raidCellCursor, addonState.raidCells, addonState.raidRoot, "LiteHealCell", CFG.RAID_POWER_BAR_HEIGHT)
         SetCellHeight(
           cell,
-          isPetRow and petRaidHealthHeight or HEALTH_BAR_HEIGHT,
-          isPetRow and petRaidPowerHeight or RAID_POWER_BAR_HEIGHT
+          isPetRow and petRaidHealthHeight or CFG.HEALTH_BAR_HEIGHT,
+          isPetRow and petRaidPowerHeight or CFG.RAID_POWER_BAR_HEIGHT
         )
         cell:ClearAllPoints()
         cell:SetPoint("TOPLEFT", groupFrame, "TOPLEFT", 0, -rowOffsetY)
@@ -1431,7 +1384,7 @@ local function RefreshUnitRoster()
         addonState.activeCells[addonState.shownCellCount] = cell
       end
 
-      offsetX = offsetX + borderPad * 2 + CELL_WIDTH + (addonState.showGroupBorders and 4 or 0)
+      offsetX = offsetX + borderPad * 2 + CFG.CELL_WIDTH + (addonState.showGroupBorders and 4 or 0)
       local totalGroupHeight = groupHeight + (addonState.showGroupBorders and 3 or 0)
       if totalGroupHeight > maxGroupHeight then
         maxGroupHeight = totalGroupHeight
@@ -1446,16 +1399,16 @@ local function RefreshUnitRoster()
     addonState.raidCells[groupIndex]:Hide()
   end
 
-  addonState.raidRoot:SetWidth(usedGroupCount > 0 and offsetX or 8 * CELL_WIDTH)
+  addonState.raidRoot:SetWidth(usedGroupCount > 0 and offsetX or 8 * CFG.CELL_WIDTH)
   addonState.raidRoot:SetHeight(
     usedGroupCount > 0 and maxGroupHeight
-    or (titleHeight + 5 * (CELL_BORDER_PADDING + HEALTH_BAR_HEIGHT + RAID_POWER_BAR_HEIGHT))
+    or (titleHeight + 5 * (CFG.CELL_BORDER_PADDING + CFG.HEALTH_BAR_HEIGHT + CFG.RAID_POWER_BAR_HEIGHT))
   )
   addonState.raidRoot:Show()
 
   -- 小队框架（宠物放在对应主人框的右侧）
   local inRaid = (tonumber(GetNumRaidMembers()) or 0) > 0
-  if inRaid and IS_MOBILE_CLIENT and AUTO_HIDE_MOBILE_RAID_FRAMES and MobileRaidFrames_Enabled() then
+  if inRaid and IS_MOBILE_CLIENT and CFG.AUTO_HIDE_MOBILE_RAID_FRAMES and MobileRaidFrames_Enabled() then
     MOBILE_SHOW_RAID_FRAMES = "0"
     MobileRaidFrames_Update()
   end
@@ -1473,7 +1426,7 @@ local function RefreshUnitRoster()
     if not addonState.partyRoot then
       addonState.partyRoot = CreateFrame("Frame", "LiteHealParty", UIParent)
       addonState.partyRoot:SetFrameStrata("LOW")
-      addonState.partyRoot:SetScale(UI_SCALE)
+      addonState.partyRoot:SetScale(CFG.UI_SCALE)
       addonState.partyRoot:SetPoint("TOPLEFT", addonState.raidRoot, "TOPLEFT", 0, 0)
     end
 
@@ -1491,7 +1444,7 @@ local function RefreshUnitRoster()
     for i = 1, partyCount do
       local entry = partyEntries[i]
       local cell = addonState.partyCells[i]
-        or CreateUnitCell(i, addonState.partyCells, addonState.partyRoot, "LiteHealPCell", PARTY_POWER_BAR_HEIGHT)
+        or CreateUnitCell(i, addonState.partyCells, addonState.partyRoot, "LiteHealPCell", CFG.PARTY_POWER_BAR_HEIGHT)
       cell:ClearAllPoints()
       cell:SetPoint("TOPLEFT", addonState.partyRoot, "TOPLEFT", 0, -(i - 1) * cell.height)
       cell.unit        = entry.unit
@@ -1509,15 +1462,15 @@ local function RefreshUnitRoster()
 
       if entry.petUnit and UnitExists(entry.petUnit) then
         partyPetCursor = partyPetCursor + 1
-        local playerPartyHeight = CELL_BORDER_PADDING + HEALTH_BAR_HEIGHT + PARTY_POWER_BAR_HEIGHT
-        local petPartyHeight = math.floor(playerPartyHeight * PET_HEIGHT_SCALE)
-        local petPartyPowerHeight = math.min(PARTY_POWER_BAR_HEIGHT, math.max(2, math.floor(PARTY_POWER_BAR_HEIGHT * PET_HEIGHT_SCALE)))
-        local petPartyHealthHeight = math.max(1, petPartyHeight - CELL_BORDER_PADDING - petPartyPowerHeight)
+        local playerPartyHeight = CFG.CELL_BORDER_PADDING + CFG.HEALTH_BAR_HEIGHT + CFG.PARTY_POWER_BAR_HEIGHT
+        local petPartyHeight = math.floor(playerPartyHeight * CFG.PET_HEIGHT_SCALE)
+        local petPartyPowerHeight = math.min(CFG.PARTY_POWER_BAR_HEIGHT, math.max(2, math.floor(CFG.PARTY_POWER_BAR_HEIGHT * CFG.PET_HEIGHT_SCALE)))
+        local petPartyHealthHeight = math.max(1, petPartyHeight - CFG.CELL_BORDER_PADDING - petPartyPowerHeight)
         local petCell = addonState.partyPetCells[partyPetCursor]
-          or CreateUnitCell(partyPetCursor, addonState.partyPetCells, addonState.partyRoot, "LiteHealPPetCell", PARTY_POWER_BAR_HEIGHT)
+          or CreateUnitCell(partyPetCursor, addonState.partyPetCells, addonState.partyRoot, "LiteHealPPetCell", CFG.PARTY_POWER_BAR_HEIGHT)
         SetCellHeight(petCell, petPartyHealthHeight, petPartyPowerHeight)
         petCell:ClearAllPoints()
-        petCell:SetPoint("TOPLEFT", cell, "TOPRIGHT", PARTY_PET_GAP_X, 0)
+        petCell:SetPoint("TOPLEFT", cell, "TOPRIGHT", CFG.PARTY_PET_GAP_X, 0)
         petCell.unit        = entry.petUnit
         petCell.raidIndex   = nil
         petCell.fakeUnit    = nil
@@ -1540,8 +1493,8 @@ local function RefreshUnitRoster()
       addonState.partyPetCells[i]:Hide()
     end
 
-    addonState.partyRoot:SetWidth(partyPetCursor > 0 and (CELL_WIDTH * 2 + PARTY_PET_GAP_X) or CELL_WIDTH)
-    addonState.partyRoot:SetHeight(partyCount * (CELL_BORDER_PADDING + HEALTH_BAR_HEIGHT + PARTY_POWER_BAR_HEIGHT))
+    addonState.partyRoot:SetWidth(partyPetCursor > 0 and (CFG.CELL_WIDTH * 2 + CFG.PARTY_PET_GAP_X) or CFG.CELL_WIDTH)
+    addonState.partyRoot:SetHeight(partyCount * (CFG.CELL_BORDER_PADDING + CFG.HEALTH_BAR_HEIGHT + CFG.PARTY_POWER_BAR_HEIGHT))
     addonState.partyRoot:Show()
   end
 
@@ -1570,14 +1523,14 @@ local function InitializeAddon()
 
   addonState.raidRoot = CreateFrame("Frame", "LiteHealRoot", UIParent)
   addonState.raidRoot:SetFrameStrata("LOW")
-  addonState.raidRoot:SetScale(UI_SCALE)
-  addonState.raidRoot:SetPoint("TOPLEFT", UIParent, "TOPLEFT", DEFAULT_FRAME_X, DEFAULT_FRAME_Y)
+  addonState.raidRoot:SetScale(CFG.UI_SCALE)
+  addonState.raidRoot:SetPoint("TOPLEFT", UIParent, "TOPLEFT", CFG.DEFAULT_FRAME_X, CFG.DEFAULT_FRAME_Y)
   addonState.raidRoot:SetMovable(true)
   addonState.raidRoot:SetClampedToScreen(true)
 
   local dragHandle = CreateFrame("Frame", nil, addonState.raidRoot)
-  dragHandle:SetWidth(DRAG_HANDLE_WIDTH)
-  dragHandle:SetHeight(DRAG_HANDLE_HEIGHT)
+  dragHandle:SetWidth(CFG.DRAG_HANDLE_WIDTH)
+  dragHandle:SetHeight(CFG.DRAG_HANDLE_HEIGHT)
   dragHandle:SetPoint("BOTTOMLEFT", addonState.raidRoot, "TOPLEFT", 0, 4)
   dragHandle:SetFrameStrata("MEDIUM")
   dragHandle:EnableMouse(true)
@@ -1586,7 +1539,7 @@ local function InitializeAddon()
   dragHandle:SetScript("OnDragStop", function() addonState.raidRoot:StopMovingOrSizing() end)
   CreateTextureLayer(dragHandle, "BACKGROUND", SOLID_WHITE_TEXTURE):SetAllPoints(dragHandle)
   dragHandle:GetRegions():SetVertexColor(
-    COLOR_DRAG_HANDLE[1], COLOR_DRAG_HANDLE[2], COLOR_DRAG_HANDLE[3], COLOR_DRAG_HANDLE[4]
+    CFG.COLOR_DRAG_HANDLE[1], CFG.COLOR_DRAG_HANDLE[2], CFG.COLOR_DRAG_HANDLE[3], CFG.COLOR_DRAG_HANDLE[4]
   )
 
   local handleLabel = CreateFontLabel(dragHandle, "dragHandle", "CENTER")
@@ -1703,12 +1656,12 @@ end)
 
 local rosterPollElapsed, hotTimerElapsed = 0, 0
 eventDriver:SetScript("OnUpdate", function()
-  local deltaTime = tonumber(arg1) or FALLBACK_FRAME_DT
-  if deltaTime <= 0 or deltaTime > 1 then deltaTime = FALLBACK_FRAME_DT end
+  local deltaTime = tonumber(arg1) or CFG.FALLBACK_FRAME_DT
+  if deltaTime <= 0 or deltaTime > 1 then deltaTime = CFG.FALLBACK_FRAME_DT end
   rosterPollElapsed = rosterPollElapsed + deltaTime
   hotTimerElapsed = hotTimerElapsed + deltaTime
 
-  if hotTimerElapsed >= HOT_TIMER_INTERVAL_SEC then
+  if hotTimerElapsed >= CFG.HOT_TIMER_INTERVAL_SEC then
     hotTimerElapsed = 0
     local now, i = GetTime(), nil
     for i = 1, addonState.shownCellCount do
@@ -1734,7 +1687,7 @@ eventDriver:SetScript("OnUpdate", function()
     end
   end
 
-  if rosterPollElapsed >= ROSTER_POLL_INTERVAL_SEC then
+  if rosterPollElapsed >= CFG.ROSTER_POLL_INTERVAL_SEC then
     rosterPollElapsed = 0
     if not addonState.raidRoot then
       InitializeAddon()
@@ -1748,7 +1701,7 @@ eventDriver:SetScript("OnUpdate", function()
     end
 
     local i
-    for i = 1, math.min(ROSTER_POLL_BATCH_SIZE, addonState.shownCellCount) do
+    for i = 1, math.min(CFG.ROSTER_POLL_BATCH_SIZE, addonState.shownCellCount) do
       if addonState.pollCursor > addonState.shownCellCount then
         addonState.pollCursor = 1
       end
