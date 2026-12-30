@@ -3,7 +3,7 @@
 -- ============================================================================
 local f = CreateFrame("Frame", "FlatWhoFrame", UIParent)
 f:SetWidth(820)
-f:SetHeight(660)
+f:SetHeight(630)
 f:ClearAllPoints()
 f:SetPoint("TOPLEFT", UIParent, "TOPLEFT", 20, -40)
 f:SetBackdrop({
@@ -12,17 +12,21 @@ f:SetBackdrop({
     tile = true, tileSize = 16, edgeSize = 16,
     insets = { left = 4, right = 4, top = 4, bottom = 4 }
 })
-f:SetBackdropColor(0.06, 0.06, 0.09, 0.94)
+f:SetBackdropColor(0.06, 0.06, 0.09, 1)
 f:SetBackdropBorderColor(0.4, 0.4, 0.4, 1)
 f:SetMovable(true)
 f:EnableMouse(true)
 f:RegisterForDrag("LeftButton")
 f:SetScript("OnDragStart", function() this:StartMoving() end)
 f:SetScript("OnDragStop", function() this:StopMovingOrSizing() end)
+f:SetScript("OnHide", function() GameTooltip:Hide() end)
 f:Hide()
+
+table.insert(UISpecialFrames, "FlatWhoFrame")
 
 local currentTab = "WHO"
 local showOffline = false
+local fullGuildMotd = ""
 
 -- 分别记录 /who 与 公会 两个标签页的排序状态
 local sortState = {
@@ -49,21 +53,41 @@ local title = f:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
 title:SetPoint("TOPLEFT", f, "TOPLEFT", 16, -12)
 title:SetText("FlatWho & Guild")
 
-local tabWhoBtn = CreateFrame("Button", nil, f, "UIPanelButtonTemplate")
-tabWhoBtn:SetWidth(90)
-tabWhoBtn:SetHeight(22)
-tabWhoBtn:SetPoint("LEFT", title, "RIGHT", 16, 0)
-tabWhoBtn:SetText("查询")
+local function CreateTabButton(text, anchorFrame, offsetX)
+    local btn = CreateFrame("Button", nil, f, "UIPanelButtonTemplate")
+    btn:SetWidth(90)
+    btn:SetHeight(22)
+    btn:SetPoint("LEFT", anchorFrame, "RIGHT", offsetX, 0)
+    btn:SetText(text)
 
-local tabGuildBtn = CreateFrame("Button", nil, f, "UIPanelButtonTemplate")
-tabGuildBtn:SetWidth(90)
-tabGuildBtn:SetHeight(22)
-tabGuildBtn:SetPoint("LEFT", tabWhoBtn, "RIGHT", 6, 0)
-tabGuildBtn:SetText("公会成员")
+    local bar = btn:CreateTexture(nil, "OVERLAY")
+    bar:SetHeight(2)
+    bar:SetPoint("BOTTOMLEFT", btn, "BOTTOMLEFT", 4, 1)
+    bar:SetPoint("BOTTOMRIGHT", btn, "BOTTOMRIGHT", -4, 1)
+    bar:SetTexture(1.0, 0.82, 0.0, 1.0)
+    bar:Hide()
+    btn.activeBar = bar
 
-local countText = f:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-countText:SetPoint("LEFT", tabGuildBtn, "RIGHT", 14, 0)
-countText:SetText("")
+    return btn
+end
+
+local tabWhoBtn = CreateTabButton("查询", title, 16)
+local tabGuildBtn = CreateTabButton("公会成员", tabWhoBtn, 6)
+
+local function UpdateTabVisuals()
+    local isGuild = (currentTab == "GUILD")
+    if isGuild then
+        tabWhoBtn.activeBar:Hide()
+        tabGuildBtn.activeBar:Show()
+        if tabWhoBtn.UnlockHighlight then tabWhoBtn:UnlockHighlight() end
+        if tabGuildBtn.LockHighlight then tabGuildBtn:LockHighlight() end
+    else
+        tabWhoBtn.activeBar:Show()
+        tabGuildBtn.activeBar:Hide()
+        if tabWhoBtn.LockHighlight then tabWhoBtn:LockHighlight() end
+        if tabGuildBtn.UnlockHighlight then tabGuildBtn:UnlockHighlight() end
+    end
+end
 
 local closeBtn = CreateFrame("Button", nil, f, "UIPanelCloseButton")
 closeBtn:SetPoint("TOPRIGHT", f, "TOPRIGHT", -4, -4)
@@ -110,7 +134,7 @@ resetBtn:SetScript("OnClick", function()
 end)
 
 -- ============================================================================
--- 工具栏 2：公会操作栏
+-- 工具栏 2：公会操作栏（含本地过滤与单行公告悬停）
 -- ============================================================================
 local guildBar = CreateFrame("Frame", nil, f)
 guildBar:SetWidth(780)
@@ -125,39 +149,67 @@ offlineCheck:SetPoint("LEFT", guildBar, "LEFT", 0, 0)
 
 local offlineLabel = guildBar:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
 offlineLabel:SetPoint("LEFT", offlineCheck, "RIGHT", 2, 0)
-offlineLabel:SetText("显示离线成员")
+offlineLabel:SetText("显示离线")
 
 local guildRefreshBtn = CreateFrame("Button", nil, guildBar, "UIPanelButtonTemplate")
-guildRefreshBtn:SetWidth(90)
+guildRefreshBtn:SetWidth(58)
 guildRefreshBtn:SetHeight(22)
-guildRefreshBtn:SetPoint("LEFT", offlineLabel, "RIGHT", 16, 0)
-guildRefreshBtn:SetText("刷新公会名单")
+guildRefreshBtn:SetPoint("LEFT", offlineLabel, "RIGHT", 10, 0)
+guildRefreshBtn:SetText("刷新")
 
-local motdText = guildBar:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-motdText:SetPoint("LEFT", guildRefreshBtn, "RIGHT", 14, 0)
-motdText:SetWidth(520)
+local filterLabel = guildBar:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+filterLabel:SetPoint("LEFT", guildRefreshBtn, "RIGHT", 12, 0)
+filterLabel:SetText("过滤:")
+
+local guildFilterBox = CreateFrame("EditBox", "FlatGuildFilterBox", guildBar, "InputBoxTemplate")
+guildFilterBox:SetWidth(148)
+guildFilterBox:SetHeight(22)
+guildFilterBox:SetPoint("LEFT", filterLabel, "RIGHT", 6, 0)
+guildFilterBox:SetAutoFocus(false)
+guildFilterBox:SetScript("OnEscapePressed", function() this:ClearFocus() end)
+
+local motdFrame = CreateFrame("Button", nil, guildBar)
+motdFrame:SetPoint("LEFT", guildFilterBox, "RIGHT", 12, 0)
+motdFrame:SetWidth(420)
+motdFrame:SetHeight(18)
+
+local motdText = motdFrame:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+motdText:SetAllPoints(motdFrame)
 motdText:SetJustifyH("LEFT")
+motdText:SetHeight(16)
 motdText:SetText("")
 
+motdFrame:SetScript("OnEnter", function()
+    if fullGuildMotd and fullGuildMotd ~= "" then
+        GameTooltip:SetOwner(this, "ANCHOR_BOTTOMLEFT")
+        GameTooltip:AddLine("公会公告", 1, 0.82, 0)
+        GameTooltip:AddLine(fullGuildMotd, 1, 1, 1, 1)
+        GameTooltip:Show()
+    end
+end)
+motdFrame:SetScript("OnLeave", function()
+    GameTooltip:Hide()
+end)
+
 -- ============================================================================
--- 列配置（可任意调整顺序，内容通过 key 自动跟随）
+-- 列配置（按从左到右视觉顺序排列，支持自适应宽度的上下限）
 -- ============================================================================
 local WHO_COLUMNS = {
-    { key = "name",  name = "玩家名称", width = 120, x = 10 },
-    { key = "level", name = "等级",     width = 45,  x = 116 },
-    { key = "race",  name = "种族",     width = 80,  x = 275 },
-    { key = "guild", name = "所属公会", width = 200, x = 360 },
-    { key = "zone",  name = "所在区域", width = 220, x = 565 },
-    { key = "class", name = "职业",     width = 80,  x = 190 },
+    { key = "name",  name = "玩家名称", minW = 75,  maxW = 140, width = 120, x = 16,  align = "LEFT" },
+    { key = "level", name = "等级",     minW = 44,  maxW = 55,  width = 45,  x = 148, align = "CENTER" },
+    { key = "class", name = "职业",     minW = 55,  maxW = 90,  width = 80,  x = 205, align = "LEFT" },
+    { key = "race",  name = "种族",     minW = 55,  maxW = 90,  width = 80,  x = 297, align = "LEFT" },
+    { key = "guild", name = "所属公会", minW = 75,  maxW = 220, width = 200, x = 389, align = "LEFT" },
+    { key = "zone",  name = "所在区域", minW = 90,  maxW = 260, width = 182, x = 601, align = "LEFT" },
 }
 
 local GUILD_COLUMNS = {
-    { key = "name",  name = "成员名称",            width = 115, x = 10 },
-    { key = "level", name = "等级",                width = 45,  x = 116 },
-    { key = "rank",  name = "会阶",                width = 95,  x = 265 },
-    { key = "zone",  name = "所在区域 / 离线时间", width = 185, x = 365 },
-    { key = "note",  name = "公共备注 / 官员备注", width = 230, x = 555 },
-    { key = "class", name = "职业",                width = 75,  x = 185 },
+    { key = "name",  name = "成员名称",            minW = 80,  maxW = 155, width = 120, x = 16,  align = "LEFT" },
+    { key = "level", name = "等级",                minW = 44,  maxW = 55,  width = 45,  x = 148, align = "CENTER" },
+    { key = "class", name = "职业",                minW = 55,  maxW = 90,  width = 75,  x = 205, align = "LEFT" },
+    { key = "rank",  name = "会阶",                minW = 60,  maxW = 120, width = 95,  x = 292, align = "LEFT" },
+    { key = "zone",  name = "所在区域 / 离线时间", minW = 115, maxW = 220, width = 180, x = 399, align = "LEFT" },
+    { key = "note",  name = "公共备注 / 官员备注", minW = 100, maxW = 300, width = 192, x = 591, align = "LEFT" },
 }
 
 -- ============================================================================
@@ -195,8 +247,33 @@ local function SortEntryList(list, tabName)
 end
 
 -- ============================================================================
--- 可点击表头按钮池（headers[1..6]）
+-- 文本宽度测量与列宽自适应
 -- ============================================================================
+local measureFS = f:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+measureFS:SetWidth(0)
+measureFS:Hide()
+
+local function StripColorCodes(s)
+    if not s then return "" end
+    s = string.gsub(s, "|c%x%x%x%x%x%x%x%x", "")
+    s = string.gsub(s, "|r", "")
+    return s
+end
+
+local function MeasureTextWidth(text)
+    measureFS:SetText(StripColorCodes(tostring(text or "")))
+    return tonumber(measureFS:GetStringWidth()) or 0
+end
+
+-- ============================================================================
+-- 表头底栏与可点击表头按钮池（headers[1..6]）
+-- ============================================================================
+local headerBg = f:CreateTexture(nil, "BACKGROUND")
+headerBg:SetPoint("TOPLEFT", f, "TOPLEFT", 12, -71)
+headerBg:SetPoint("TOPRIGHT", f, "TOPRIGHT", -12, -71)
+headerBg:SetHeight(20)
+headerBg:SetTexture(0.14, 0.15, 0.20, 0.90)
+
 local RefreshActiveTab
 local headers = {}
 
@@ -218,10 +295,9 @@ for i = 1, 6 do
         if not this.colKey then return end
         local st = sortState[currentTab]
         if st.key == this.colKey then
-            st.asc = not st.asc -- 再次点击同一列：切换升序/降序
+            st.asc = not st.asc
         else
             st.key = this.colKey
-            -- 等级默认降序（高->低），其余列默认升序
             st.asc = (this.colKey ~= "level")
         end
         if RefreshActiveTab then RefreshActiveTab() end
@@ -237,15 +313,16 @@ local function ApplyColumnHeaders(cols)
         local btn = headers[i]
         btn.colKey = col.key
         btn:ClearAllPoints()
-        btn:SetPoint("TOPLEFT", f, "TOPLEFT", col.x, -74)
+        btn:SetPoint("TOPLEFT", f, "TOPLEFT", col.x, -72)
         btn:SetWidth(col.width)
+        btn.label:SetJustifyH(col.align or "LEFT")
 
         local arrow = ""
         if st and st.key == col.key then
             arrow = st.asc and " ▲" or " ▼"
-            btn.label:SetTextColor(1, 0.85, 0.2)
+            btn.label:SetTextColor(1.0, 0.82, 0.0)
         else
-            btn.label:SetTextColor(1, 0.82, 0)
+            btn.label:SetTextColor(0.75, 0.78, 0.82)
         end
         btn.label:SetText(col.name .. arrow)
     end
@@ -253,22 +330,78 @@ end
 
 local line = f:CreateTexture(nil, "ARTWORK")
 line:SetHeight(1)
-line:SetPoint("TOPLEFT", f, "TOPLEFT", 12, -90)
-line:SetPoint("TOPRIGHT", f, "TOPRIGHT", -12, -90)
+line:SetPoint("TOPLEFT", f, "TOPLEFT", 12, -91)
+line:SetPoint("TOPRIGHT", f, "TOPRIGHT", -12, -91)
 line:SetTexture(0.5, 0.5, 0.5, 0.5)
 
 -- ============================================================================
--- 创建 17 行列表项（row.cols[1..6] 为每列内容控件）
+-- 滚动框体与 25 行列表项（scrollFrame 置于行下层避免拦截点击/悬停）
 -- ============================================================================
 local NUM_ROWS = 25
 local ROW_HEIGHT = 20
 local rows = {}
+
+local scrollFrame = CreateFrame("ScrollFrame", "FlatWhoScrollFrame", f, "FauxScrollFrameTemplate")
+scrollFrame:SetWidth(775)
+scrollFrame:SetHeight(NUM_ROWS * ROW_HEIGHT)
+scrollFrame:SetPoint("TOPLEFT", f, "TOPLEFT", 12, -94)
+scrollFrame:SetFrameLevel(f:GetFrameLevel() + 1)
+
+local function ShowRowTooltip(row)
+    local data = row and row.entryData
+    if not data then return end
+
+    GameTooltip:SetOwner(row, "ANCHOR_RIGHT")
+    GameTooltip:AddLine(data.playerName or "", data.r or 1, data.g or 1, data.b or 1)
+
+    if data.isGuild then
+        local info = (data.level or "?") .. "级 " .. (data.class or "")
+        GameTooltip:AddLine(info, 0.9, 0.9, 0.9)
+        if data.rank and data.rank ~= "" then
+            GameTooltip:AddDoubleLine("会阶:", data.rank, 0.7, 0.7, 0.7, 0.95, 0.95, 0.95)
+        end
+        if data.zone and data.zone ~= "" then
+            GameTooltip:AddDoubleLine("区域:", data.zone, 0.7, 0.7, 0.7, 0.6, 0.95, 0.6)
+        end
+        if not data.online and data.lastOnlineStr and data.lastOnlineStr ~= "" then
+            GameTooltip:AddDoubleLine("状态:", "离线 (" .. data.lastOnlineStr .. ")", 0.7, 0.7, 0.7, 0.65, 0.65, 0.65)
+        end
+        if data.rawNote and data.rawNote ~= "" then
+            GameTooltip:AddLine("公共备注: " .. data.rawNote, 0.95, 0.85, 0.6, 1)
+        end
+        if data.rawOfficerNote and data.rawOfficerNote ~= "" then
+            GameTooltip:AddLine("官员备注: " .. data.rawOfficerNote, 0.0, 0.8, 1.0, 1)
+        end
+    else
+        local info = (data.level or "?") .. "级 " .. (data.race or "") .. " " .. (data.class or "")
+        GameTooltip:AddLine(info, 0.9, 0.9, 0.9)
+        if data.guild and data.guild ~= "" then
+            GameTooltip:AddDoubleLine("公会:", "<" .. data.guild .. ">", 0.7, 0.7, 0.7, 0.6, 0.85, 1.0)
+        end
+        if data.zone and data.zone ~= "" then
+            GameTooltip:AddDoubleLine("区域:", data.zone, 0.7, 0.7, 0.7, 0.9, 0.9, 0.9)
+        end
+    end
+
+    GameTooltip:Show()
+end
 
 for i = 1, NUM_ROWS do
     local row = CreateFrame("Button", "FlatWhoRow"..i, f)
     row:SetWidth(775)
     row:SetHeight(ROW_HEIGHT)
     row:SetPoint("TOPLEFT", f, "TOPLEFT", 12, -94 - (i - 1) * ROW_HEIGHT)
+    row:SetFrameLevel(scrollFrame:GetFrameLevel() + 1)
+
+    -- 隔行斑马纹
+    local bg = row:CreateTexture(nil, "BACKGROUND")
+    bg:SetAllPoints(row)
+    if math.mod(i, 2) == 0 then
+        bg:SetTexture(1.0, 1.0, 1.0, 0.045)
+    else
+        bg:SetTexture(0.0, 0.0, 0.0, 0.0)
+    end
+    row.bg = bg
 
     local hl = row:CreateTexture(nil, "HIGHLIGHT")
     hl:SetAllPoints(row)
@@ -293,6 +426,9 @@ for i = 1, NUM_ROWS do
         end
     end)
 
+    row:SetScript("OnEnter", function() ShowRowTooltip(this) end)
+    row:SetScript("OnLeave", function() GameTooltip:Hide() end)
+
     rows[i] = row
 end
 
@@ -305,14 +441,51 @@ local function LayoutRowColumns(cols)
             fs:ClearAllPoints()
             fs:SetPoint("LEFT", row, "LEFT", col.x - 12, 0)
             fs:SetWidth(col.width)
+            fs:SetJustifyH(col.align or "LEFT")
         end
     end
 end
 
-local scrollFrame = CreateFrame("ScrollFrame", "FlatWhoScrollFrame", f, "FauxScrollFrameTemplate")
-scrollFrame:SetWidth(775)
-scrollFrame:SetHeight(NUM_ROWS * ROW_HEIGHT)
-scrollFrame:SetPoint("TOPLEFT", f, "TOPLEFT", 12, -94)
+local function AutoFitColumns(cols, entries, startX, gap, totalMaxWidth)
+    startX = startX or 16
+    gap = gap or 12
+    totalMaxWidth = totalMaxWidth or 767
+
+    local usedX = startX
+    local lastIdx = table.getn(cols)
+
+    for i = 1, lastIdx do
+        local col = cols[i]
+        local maxW = MeasureTextWidth(col.name .. " ▲") + 6
+
+        for j = 1, table.getn(entries) do
+            local cell = entries[j].cellData and entries[j].cellData[col.key]
+            if cell and cell.text then
+                local w = MeasureTextWidth(cell.text)
+                if w > maxW then maxW = w end
+            end
+        end
+
+        local minW = col.minW or 40
+        local maxCap = col.maxW or 260
+        if maxW < minW then maxW = minW end
+        if maxW > maxCap then maxW = maxCap end
+
+        col.x = math.floor(usedX + 0.5)
+        if i == lastIdx then
+            local remain = (startX + totalMaxWidth) - col.x
+            if remain < minW then remain = minW end
+            col.width = math.floor(remain + 0.5)
+        else
+            col.width = math.floor(maxW + 0.5)
+        end
+
+        usedX = usedX + col.width + gap
+    end
+
+    ApplyColumnHeaders(cols)
+    LayoutRowColumns(cols)
+end
 
 local function RenderRowByColumns(row, cols, cellData)
     for cIdx, col in ipairs(cols) do
@@ -328,12 +501,29 @@ local function RenderRowByColumns(row, cols, cellData)
 end
 
 -- ============================================================================
+-- 底部状态栏
+-- ============================================================================
+local statusLine = f:CreateTexture(nil, "ARTWORK")
+statusLine:SetHeight(1)
+statusLine:SetPoint("TOPLEFT", f, "TOPLEFT", 12, -598)
+statusLine:SetPoint("TOPRIGHT", f, "TOPRIGHT", -12, -598)
+statusLine:SetTexture(0.5, 0.5, 0.5, 0.4)
+
+local countText = f:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+countText:SetPoint("TOPLEFT", f, "TOPLEFT", 16, -605)
+countText:SetTextColor(0.85, 0.85, 0.85)
+countText:SetText("")
+
+local hintText = f:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
+hintText:SetPoint("TOPRIGHT", f, "TOPRIGHT", -16, -605)
+hintText:SetText("点表头排序 / 左键密语 / ESC 关闭")
+
+-- ============================================================================
 -- 渲染逻辑 1：收集并排序 /who 列表
 -- ============================================================================
 local function UpdateWhoList()
-    ApplyColumnHeaders(WHO_COLUMNS)
     local numWhos, totalCount = GetNumWhoResults()
-    countText:SetText(string.format("[/who] 显示 %d / 总计 %d 人  (点表头排序 / 左键密语 / 右键组队)", numWhos or 0, totalCount or 0))
+    countText:SetText(string.format("[/who] 显示 %d / 总计 %d 人", numWhos or 0, totalCount or 0))
 
     local entries = {}
     for index = 1, (numWhos or 0) do
@@ -343,7 +533,14 @@ local function UpdateWhoList()
         local guildDisplay = (guild and guild ~= "") and ("<" .. guild .. ">") or "-"
 
         table.insert(entries, {
+            isGuild = false,
             playerName = name,
+            level = level,
+            race = race,
+            class = class,
+            guild = guild,
+            zone = zone,
+            r = r, g = g, b = b,
             sortValues = {
                 level = tonumber(level) or 0,
                 name  = name or "",
@@ -364,6 +561,7 @@ local function UpdateWhoList()
     end
 
     SortEntryList(entries, "WHO")
+    AutoFitColumns(WHO_COLUMNS, entries, 16, 12, 767)
 
     local count = table.getn(entries)
     FauxScrollFrame_Update(scrollFrame, count, NUM_ROWS, ROW_HEIGHT)
@@ -375,37 +573,53 @@ local function UpdateWhoList()
         if pos <= count then
             local item = entries[pos]
             row.playerName = item.playerName
+            row.entryData = item
             RenderRowByColumns(row, WHO_COLUMNS, item.cellData)
             row:Show()
         else
             row.playerName = nil
+            row.entryData = nil
             row:Hide()
         end
     end
 end
 
 -- ============================================================================
--- 渲染逻辑 2：收集并排序公会成员列表
+-- 渲染逻辑 2：收集、过滤并排序公会成员列表
 -- ============================================================================
+local function MatchGuildFilter(kw, name, class, rank, zone, note, officerNote)
+    if kw == "" then return true end
+    local hay = string.lower((name or "") .. " " .. (class or "") .. " " .. (rank or "") .. " " .. (zone or "") .. " " .. (note or "") .. " " .. (officerNote or ""))
+    return string.find(hay, kw, 1, true) ~= nil
+end
+
 local function UpdateGuildList()
-    ApplyColumnHeaders(GUILD_COLUMNS)
     if not IsInGuild() then
         countText:SetText("[公会] 当前未加入任何公会")
+        fullGuildMotd = ""
         motdText:SetText("")
+        AutoFitColumns(GUILD_COLUMNS, {}, 16, 12, 767)
         FauxScrollFrame_Update(scrollFrame, 0, NUM_ROWS, ROW_HEIGHT)
-        for i = 1, NUM_ROWS do rows[i]:Hide() end
+        for i = 1, NUM_ROWS do
+            rows[i].playerName = nil
+            rows[i].entryData = nil
+            rows[i]:Hide()
+        end
         return
     end
 
     local totalMembers, onlineMembers = GetNumGuildMembers()
     local guildName = GetGuildInfo("player") or "我的公会"
     local motd = GetGuildRosterMOTD() or ""
-    motdText:SetText(motd ~= "" and ("公告: " .. motd) or "")
+    fullGuildMotd = motd
+    motdText:SetText(motd ~= "" and ("公告: " .. string.gsub(motd, "[\r\n]+", " ")) or "")
 
+    local kw = string.lower(guildFilterBox:GetText() or "")
     local entries = {}
+
     for idx = 1, (totalMembers or 0) do
         local name, rank, rankIndex, level, class, zone, note, officerNote, online, status, classFile = GetGuildRosterInfo(idx)
-        if name and (showOffline or online) then
+        if name and (showOffline or online) and MatchGuildFilter(kw, name, class, rank, zone, note, officerNote) then
             local color = (classFile and CLASS_COLORS[classFile]) or (class and CLASS_COLORS[class]) or { 1, 1, 1 }
             local r, g, b = color[1], color[2], color[3]
             if not online then
@@ -418,10 +632,11 @@ local function UpdateGuildList()
             end
 
             local locText = zone or "未知"
-            local offlineSortKey = 0 -- 在线成员排序权重最高（0）
+            local lastStr = ""
+            local offlineSortKey = 0
             if not online and GetGuildRosterLastOnline then
                 local years, months, days, hours = GetGuildRosterLastOnline(idx)
-                local lastStr = "刚刚离线"
+                lastStr = "刚刚离线"
                 if years and years > 0 then lastStr = years .. "年前"
                 elseif months and months > 0 then lastStr = months .. "月前"
                 elseif days and days > 0 then lastStr = days .. "天前"
@@ -439,7 +654,17 @@ local function UpdateGuildList()
             if fullNote == "" then fullNote = "-" end
 
             table.insert(entries, {
+                isGuild = true,
                 playerName = name,
+                level = level,
+                class = class,
+                rank = rank,
+                zone = zone,
+                online = online,
+                lastOnlineStr = lastStr,
+                rawNote = note,
+                rawOfficerNote = officerNote,
+                r = color[1], g = color[2], b = color[3],
                 sortValues = {
                     level = tonumber(level) or 0,
                     name  = name or "",
@@ -461,9 +686,11 @@ local function UpdateGuildList()
     end
 
     SortEntryList(entries, "GUILD")
+    AutoFitColumns(GUILD_COLUMNS, entries, 16, 12, 767)
 
     local displayCount = table.getn(entries)
-    countText:SetText(string.format("<%s> 在线 %d / 总计 %d 人  (显示 %d)", guildName, onlineMembers or 0, totalMembers or 0, displayCount))
+    local filterTip = (kw ~= "") and (" [过滤中]") or ""
+    countText:SetText(string.format("<%s> 在线 %d / 总计 %d 人  (显示 %d)%s", guildName, onlineMembers or 0, totalMembers or 0, displayCount, filterTip))
 
     FauxScrollFrame_Update(scrollFrame, displayCount, NUM_ROWS, ROW_HEIGHT)
     local offset = FauxScrollFrame_GetOffset(scrollFrame) or 0
@@ -474,10 +701,12 @@ local function UpdateGuildList()
         if pos <= displayCount then
             local item = entries[pos]
             row.playerName = item.playerName
+            row.entryData = item
             RenderRowByColumns(row, GUILD_COLUMNS, item.cellData)
             row:Show()
         else
             row.playerName = nil
+            row.entryData = nil
             row:Hide()
         end
     end
@@ -495,17 +724,29 @@ scrollFrame:SetScript("OnVerticalScroll", function()
     FauxScrollFrame_OnVerticalScroll(ROW_HEIGHT, RefreshActiveTab)
 end)
 
+guildFilterBox:SetScript("OnTextChanged", function()
+    if currentTab == "GUILD" then
+        FauxScrollFrame_SetOffset(scrollFrame, 0)
+        UpdateGuildList()
+    end
+end)
+
 -- ============================================================================
 -- 标签页切换与交互事件绑定
 -- ============================================================================
 local function SwitchTab(tabName)
     currentTab = tabName
+    UpdateTabVisuals()
     FauxScrollFrame_SetOffset(scrollFrame, 0)
+    GameTooltip:Hide()
+
     if tabName == "GUILD" then
         whoBar:Hide()
         guildBar:Show()
-        ApplyColumnHeaders(GUILD_COLUMNS)
-        LayoutRowColumns(GUILD_COLUMNS)
+        offlineCheck:SetChecked(showOffline)
+        if SetGuildRosterShowOffline then
+            SetGuildRosterShowOffline(showOffline)
+        end
         if IsInGuild() and GuildRoster then
             GuildRoster()
         end
@@ -513,8 +754,6 @@ local function SwitchTab(tabName)
     else
         guildBar:Hide()
         whoBar:Show()
-        ApplyColumnHeaders(WHO_COLUMNS)
-        LayoutRowColumns(WHO_COLUMNS)
         UpdateWhoList()
     end
 end
@@ -527,6 +766,7 @@ offlineCheck:SetScript("OnClick", function()
     if SetGuildRosterShowOffline then
         SetGuildRosterShowOffline(showOffline)
     end
+    FauxScrollFrame_SetOffset(scrollFrame, 0)
     if GuildRoster then GuildRoster() end
     UpdateGuildList()
 end)
@@ -563,5 +803,6 @@ SlashCmdList["FLATGUILD"] = function()
     SwitchTab("GUILD")
 end
 
+UpdateTabVisuals()
 ApplyColumnHeaders(WHO_COLUMNS)
 LayoutRowColumns(WHO_COLUMNS)
