@@ -1,10 +1,234 @@
+-- [core/stack.lua]
+module 'aux.core.stack'
+
+do
+local aux = require 'aux'
+local info = require 'aux.util.info'
+
+local state
+
+function aux.handle.CLOSE()
+	stop()
+end
+
+function stack_size(slot)
+    local container_item_info = info.container_item(unpack(slot))
+    return container_item_info and container_item_info.count or 0
+end
+
+function charges(slot)
+    local container_item_info = info.container_item(unpack(slot))
+	return container_item_info and container_item_info.charges
+end
+
+function max_stack(slot)
+	local container_item_info = info.container_item(unpack(slot))
+	return container_item_info and container_item_info.max_stack
+end
+
+function locked(slot)
+	local container_item_info = info.container_item(unpack(slot))
+	return container_item_info and container_item_info.locked
+end
+
+function find_item_slot(partial)
+	local fallback
+	for slot in info.inventory() do
+		if matching_item(slot, partial) and not aux.eq(slot, state.target_slot) then
+			-- Prefer a stack which already has the requested size. This avoids an
+			-- unnecessary split (and the need for another bag slot) when another
+			-- matching stack can be posted as-is.
+			if not partial and stack_size(slot) == state.target_size then
+				return slot
+			end
+			fallback = fallback or slot
+		end
+	end
+	return fallback
+end
+
+function matching_item(slot, partial)
+	local item_info = info.container_item(unpack(slot))
+	return item_info and item_info.item_key == state.item_key and info.auctionable(item_info.tooltip, nil, true) and (not partial or item_info.count < item_info.max_stack)
+end
+
+function slot_empty(slot)
+	-- Emberveil always returns five values. Empty slots use an empty texture
+	-- string and a zero count; neither a nil-only test nor the item link is
+	-- reliable on this client.
+	local texture, count = GetContainerItemInfo(unpack(slot))
+	return (not texture or texture == '' or texture == 0) and (tonumber(count) or 0) == 0
+end
+
+function find_empty_slots(preferred_bag)
+	local preferred, backpack, other = {}, {}, {}
+	for slot in info.inventory() do
+		if slot_empty(slot) then
+			if slot[1] == preferred_bag then
+				tinsert(preferred, slot)
+			elseif slot[1] == 0 then
+				tinsert(backpack, slot)
+			else
+				tinsert(other, slot)
+			end
+		end
+	end
+	local slots = {}
+	for _, slot in pairs(preferred) do tinsert(slots, slot) end
+	for _, slot in pairs(backpack) do tinsert(slots, slot) end
+	for _, slot in pairs(other) do tinsert(slots, slot) end
+	return slots
+end
+
+function find_charge_item_slot()
+	for slot in info.inventory() do
+		if matching_item(slot) and charges(slot) == state.target_size then
+			return slot
+		end
+	end
+end
+
+function move_item(from_slot, to_slot, amount, k)
+	if locked(from_slot) or locked(to_slot) then
+		return aux.wait(k)
+	end
+
+	amount = min(max_stack(from_slot) - stack_size(to_slot), stack_size(from_slot), amount)
+	local expected_size = stack_size(to_slot) + amount
+
+	ClearCursor()
+	SplitContainerItem(from_slot[1], from_slot[2], amount)
+	PickupContainerItem(unpack(to_slot))
+
+	return aux.when(function() return stack_size(to_slot) == expected_size end, k)
+end
+
+function move_surplus(from_slot, amount, k)
+	if locked(from_slot) then
+		return aux.wait(k)
+	end
+
+	local original_size = stack_size(from_slot)
+	local expected_source_size = original_size - amount
+	local candidates = find_empty_slots(from_slot[1])
+
+	ClearCursor()
+	SplitContainerItem(from_slot[1], from_slot[2], amount)
+	if not CursorHasItem() then
+		return aux.wait(k)
+	end
+
+	-- GetInventoryItemLink cannot identify equipped bags on Emberveil (bag
+	-- buttons are slots 20-23, while that API only accepts 1-19). Therefore do
+	-- not guess bag types. Try each truly empty slot: an incompatible specialty
+	-- bag leaves the split stack on the cursor, while a compatible slot clears it.
+	for _, to_slot in pairs(candidates) do
+		PickupContainerItem(unpack(to_slot))
+		if not CursorHasItem() then
+			local move_timeout = aux.later(3)
+			local function moved()
+				return stack_size(from_slot) == expected_source_size and stack_size(to_slot) == amount
+			end
+			return aux.when(function()
+				return moved() or move_timeout()
+			end, function()
+				if moved() then return k() end
+				stop('拆分堆叠后背包未更新')
+			end)
+		end
+	end
+
+	-- No compatible slot accepted the split. Merge it back before reporting the
+	-- error so the player is never left holding an item on the cursor.
+	PickupContainerItem(unpack(from_slot))
+	if CursorHasItem() then ClearCursor() end
+	local restore_timeout = aux.later(2)
+	return aux.when(function()
+		return not CursorHasItem() and stack_size(from_slot) == original_size or restore_timeout()
+	end, function()
+		stop('拆分堆叠需要一个可用的空背包格')
+	end)
+end
+
+function process()
+	if not state.target_slot or not matching_item(state.target_slot) then
+		state.target_slot = find_item_slot()
+		if not state.target_slot then
+			return stop('背包中已找不到该物品')
+		end
+	end
+	if charges(state.target_slot) then
+		state.target_slot = find_charge_item_slot()
+		if state.target_slot then
+			return stop()
+		else
+			return stop('没有符合指定使用次数的物品')
+		end
+	end
+	if stack_size(state.target_slot) > state.target_size then
+		local slot = find_item_slot(true)
+		if slot then
+			return move_item(
+				state.target_slot,
+				slot,
+				stack_size(state.target_slot) - state.target_size,
+				process
+			)
+		end
+		return move_surplus(
+			state.target_slot,
+			stack_size(state.target_slot) - state.target_size,
+			process
+		)
+	elseif stack_size(state.target_slot) < state.target_size then
+		local slot = find_item_slot()
+		if slot then
+			return move_item(
+				slot,
+				state.target_slot,
+				state.target_size - stack_size(state.target_slot),
+				process
+			)
+		end
+		return stop('剩余物品数量不足以凑成指定堆叠')
+	end
+	return stop()
+end
+
+function M.stop(reason)
+	if state then
+		aux.kill_thread(state.thread_id)
+		local callback, slot = state.callback, state.target_slot
+		local ready = slot and matching_item(slot) and (
+			charges(slot) and charges(slot) == state.target_size or
+			not charges(slot) and stack_size(slot) == state.target_size
+		)
+		slot = ready and slot or nil
+		if not slot and not reason then reason = '无法整理出所需数量的堆叠' end
+		state = nil
+		do (callback or pass)(slot, reason) end
+	end
+end
+
+function M.start(item_key, size, callback)
+	stop()
+	state = {
+		thread_id = aux.thread(process),
+		item_key = item_key,
+		target_size = size,
+		callback = callback,
+	}
+end
+end
+
+-- [core/post.lua]
 module 'aux.core.post'
 
+do
 local aux = require 'aux'
 local info = require 'aux.util.info'
 local stack = require 'aux.core.stack'
 local history = require 'aux.core.history'
-local disenchant = require 'aux.core.disenchant'
 
 local state
 
@@ -15,8 +239,6 @@ end
 function process()
 	if state.posted < state.count then
 
-		local stacking_complete
-
 		local send_signal, signal_received = aux.signal()
 		aux.when(signal_received, function()
 			local result = signal_received()
@@ -24,7 +246,7 @@ function process()
 			if slot then
 				return post_auction(slot, process)
 			else
-				return stop(reason or 'Could not prepare the requested stack')
+				return stop(reason or '无法整理出所需数量的堆叠')
 			end
 		end)
 
@@ -50,7 +272,6 @@ function post_auction(slot, k)
 
 			local hist_market = tonumber(history.market_value(state.item_key))
 			local hist_value = tonumber(history.value(state.item_key))
-			local de_value = tonumber(disenchant.value(item_info.slot, item_info.quality, item_info.level, item_info.item_id))
 
 			if buyout_price > 0 then
 				kz_pricing = 1
@@ -80,12 +301,7 @@ function post_auction(slot, k)
 				start_price = max(start_price, merchant_buy * 1.1)
 				buyout_price = max(buyout_price, merchant_buy * 1.15)
 			else
-				if aux.account_data.merchant_sell[item_info.item_id] ~= nil then
-					vendor_price = tonumber(aux.account_data.merchant_sell[item_info.item_id])
-				elseif ShaguTweaks and ShaguTweaks.SellValueDB and ShaguTweaks.SellValueDB[item_info.item_id] ~= nil then
-					local charges = info.max_item_charges(item_info.item_id) or 1
-					vendor_price = ShaguTweaks.SellValueDB[item_info.item_id] / charges
-				end
+				vendor_price = tonumber(info.vendor_sell_price(item_info.item_id)) or 0
 				if vendor_price > 0 then
 					if kz_daily == 0 then
 						start_price = max(start_price, vendor_price * (1.35 + 3.65 * math.exp(-(1 / 4000) * vendor_price)))
@@ -97,28 +313,21 @@ function post_auction(slot, k)
 				end
 			end
 
-			if de_value then
-				start_price = max(start_price, 0.85 * de_value)
-			end
 
 			start_price = max(start_price, 0.91 * buyout_price)
 			buyout_price = max(start_price, buyout_price)
 
-			if de_value and buyout_price < 0.95 * de_value - 30 then
-				aux.print('Autopricing recommends disenchanting!')
-				return stop('Autopricing recommends disenchanting this item')
-			end
 
 			if kz_daily == 1 and vendor_price > 0 then
 				if (hist_value and hist_value < 1.35 * vendor_price) or (hist_market and hist_market < 1.35 * vendor_price) then
-					aux.print('Autopricing recommends vendoring!')
-					return stop('Autopricing recommends selling this item to a vendor')
+					aux.print('自动定价建议直接卖商店！')
+					return stop('自动定价建议将该物品直接出售给商店')
 				end
 			end
 
 			if start_price == 0 or (kz_warn == 2 and kz_pricing == 0) then
-				aux.print('Insufficient data for autopricing!')
-				return stop('No price data; enter a starting or buyout price')
+				aux.print('数据不足，无法自动定价！')
+				return stop('暂无价格数据，请手动输入起拍价或一口价')
 			end
 		end
 
@@ -146,11 +355,11 @@ function post_auction(slot, k)
 		if not ok then
 			aux.kill_listener(post_state.post_listener_id)
 			post_state.post_listener_id = nil
-			aux.print('Posting failed:', tostring(error_message))
+			aux.print('上架失败:', tostring(error_message))
 			ClearCursor()
 			ClickAuctionSellItemButton()
 			ClearCursor()
-			return stop('Posting failed: ' .. tostring(error_message))
+			return stop('上架失败: ' .. tostring(error_message))
 		end
 
 		local timeout = aux.later(10)
@@ -176,17 +385,17 @@ function post_auction(slot, k)
 				return k()
 			end
 			if confirmed then
-				aux.print('Auction was confirmed, but the sell slot did not clear; stopping.')
-				return stop('Auction sell slot did not clear')
+				aux.print('拍卖已确认，但出售栏未清空，已停止继续上架。')
+				return stop('出售栏未清空')
 			end
-			aux.print('Posting timed out; stopping.')
+			aux.print('上架超时，已停止。')
 			ClearCursor()
 			ClickAuctionSellItemButton()
 			ClearCursor()
-			return stop('Server did not confirm the auction')
+			return stop('服务器未确认上架')
 		end)
 	else
-		return stop('Prepared stack no longer matches the request')
+		return stop('整理后的物品堆叠与请求不符')
 	end
 end
 
@@ -226,5 +435,5 @@ function M.start(item_key, stack_size, duration, unit_start_price, unit_buyout_p
 		callback = callback,
 	}
 end
-
+end
 

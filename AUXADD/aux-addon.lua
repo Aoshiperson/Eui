@@ -1,12 +1,17 @@
+-- [aux-addon.lua]
 module 'aux'
 
-local T = require 'T'
+do
 local post = require 'aux.tabs.post'
 
 M.version = 'AUX-emberveil-1.0'
 
-local aux_print = T.vararg-function(arg)
-	DEFAULT_CHAT_FRAME:AddMessage(LIGHTYELLOW_FONT_COLOR_CODE .. '<aux> ' .. join(map(arg, tostring), ' '))
+local function aux_print(...)
+	local parts = {}
+	for i = 1, select('#', ...) do
+		parts[i] = tostring(select(i, ...))
+	end
+	DEFAULT_CHAT_FRAME:AddMessage(LIGHTYELLOW_FONT_COLOR_CODE .. '<aux> ' .. table.concat(parts, ' '))
 end
 M.print = aux_print
 
@@ -34,7 +39,7 @@ function M.close_auction_house()
 end
 
 local event_frame = CreateFrame'Frame'
-for event in T.temp-T.set('ADDON_LOADED', 'VARIABLES_LOADED', 'PLAYER_LOGIN', 'AUCTION_HOUSE_SHOW', 'AUCTION_HOUSE_CLOSED', 'AUCTION_BIDDER_LIST_UPDATE', 'AUCTION_OWNED_LIST_UPDATE') do
+for event in pairs({ADDON_LOADED = true, VARIABLES_LOADED = true, PLAYER_LOGIN = true, AUCTION_HOUSE_SHOW = true, AUCTION_HOUSE_CLOSED = true, AUCTION_BIDDER_LIST_UPDATE = true, AUCTION_OWNED_LIST_UPDATE = true}) do
 	event_frame:RegisterEvent(event)
 end
 
@@ -57,20 +62,20 @@ do
 		local account = type(_G.aux) == 'table' and _G.aux.account
 		local error_info = type(account) == 'table' and account.last_load_error
 		if type(error_info) ~= 'table' then
-			aux_print('No AUXADD initialization error is recorded.')
+			aux_print('未记录到 AUXADD 初始化错误。')
 			return false
 		end
 		aux_print(format(
-			'Initialization %s #%s failed: %s',
+			'初始化 %s #%s 失败: %s',
 			tostring(error_info.stage or '?'),
 			tostring(error_info.index or '?'),
-			tostring(error_info.message or 'unknown error')
+			tostring(error_info.message or '未知错误')
 		))
 		return true
 	end
 
 	local function report_load_failure(stage, index, error_message)
-		local message = tostring(error_message or 'unknown error')
+		local message = tostring(error_message or '未知错误')
 		if type(_G.aux) == 'table' then
 			if type(_G.aux.account) ~= 'table' then
 				_G.aux.account = {}
@@ -81,7 +86,7 @@ do
 				message = message,
 			}
 		end
-		aux_print(format('Initialization %s #%d failed: %s', stage, index, message))
+		aux_print(format('初始化 %s #%d 失败: %s', stage, index, message))
 	end
 
 	local function player_identity_ready()
@@ -163,7 +168,7 @@ do
 				_M[event]()
 			else
 				if load_failed or load2_failed then
-					aux_print('AUXADD initialization failed; using Blizzard UI for this session.')
+					aux_print('AUXADD 初始化失败；本次会话改用暴雪原生拍卖行界面。')
 					print_last_load_error()
 					-- AUCTION_HOUSE_SHOW belongs to a real server-side auction
 					-- session even when AUXADD failed to initialize.  Remember it so
@@ -176,15 +181,15 @@ do
 					if show_stock_ui and AuctionFrame then
 						local ok, error_message = pcall(show_stock_ui)
 						if not ok then
-							aux_print('Unable to show Blizzard Auction UI: ' .. tostring(error_message))
+							aux_print('无法显示暴雪拍卖行界面: ' .. tostring(error_message))
 							close_auction_house()
 						end
 					else
-						aux_print('Blizzard Auction UI is unavailable.')
+						aux_print('暴雪拍卖行界面不可用。')
 						close_auction_house()
 					end
 				else
-					aux_print('Initialization is not ready; reopen the auction house.')
+					aux_print('初始化尚未完成，请重新打开拍卖行。')
 				end
 			end
 		end
@@ -211,7 +216,6 @@ function handle.LOAD()
     M.account_data = assign(account, {
         scale = .51,
         ignore_owner = true,
-        crafting_cost = true,
         post_bid = false,
         post_duration = post.DURATION_24,
 		post_stack = true,
@@ -229,38 +233,16 @@ function handle.LOAD()
     do
         local key = format('%s|%s', realm_name(), UnitName'player')
 		local character = ensure_table(characters, key)
-        M.character_data = assign(character, {
-            tooltip = {
-                value = true,
-                merchant_sell = false,
-                merchant_buy = false,
-                daily = false,
-                disenchant_value = false,
-                disenchant_distribution = false,
-            }
-        })
-		local tooltip = ensure_table(character_data, 'tooltip')
-		assign(tooltip, {
-			value = true,
-			merchant_sell = false,
-			merchant_buy = false,
-			daily = false,
-			disenchant_value = false,
-			disenchant_distribution = false,
-		})
+        M.character_data = character
     end
     do
         local key = realm_name()
 		local realm = ensure_table(realms, key)
         M.realm_data = assign(realm, {
             characters = {},
-            recent_searches = {},
-            favorite_searches = {},
         })
 		ensure_table(realm_data, 'characters')
-		ensure_table(realm_data, 'recent_searches')
-		ensure_table(realm_data, 'favorite_searches')
-		for name, last_seen in realm_data.characters do
+		for name, last_seen in pairs(realm_data.characters) do
 			if type(name) ~= 'string' or type(last_seen) ~= 'number' then
 				realm_data.characters[name] = nil
 			end
@@ -269,16 +251,31 @@ function handle.LOAD()
 end
 
 function handle.LOAD2()
-    local key = format('%s|%s', realm_name(), UnitFactionGroup'player')
+	local key = format('%s|%s', realm_name(), UnitFactionGroup'player')
 	if type(_G.aux.faction[key]) ~= 'table' then
 		_G.aux.faction[key] = {}
 	end
-    M.faction_data = assign(_G.aux.faction[key], {
-        history = {},
-        post = {},
-    })
+	M.faction_data = assign(_G.aux.faction[key], {
+		history = {},
+		post = {},
+	})
 	if type(faction_data.history) ~= 'table' then faction_data.history = {} end
 	if type(faction_data.post) ~= 'table' then faction_data.post = {} end
+
+	-- Emberveil maps the 768-high legacy UI canvas to the physical display.
+	-- A 1.0 addon scale therefore makes this 768x447 window much larger than
+	-- the reference layout. Migrate both the original default and the earlier
+	-- 0.68 Emberveil value to the scale measured from the supplied reference.
+	if tonumber(account_data.scale) == 1 or tonumber(account_data.scale) == .68 then
+		account_data.scale = .51
+	end
+	account_data.emberveil_scale_migrated = true
+	local scale = tonumber(account_data.scale) or .51
+	local max_width_scale = (UIParent:GetWidth() - 20) / frame:GetWidth()
+	local max_height_scale = (UIParent:GetHeight() - 20) / frame:GetHeight()
+	scale = max(.35, min(scale, max_width_scale, max_height_scale))
+	account_data.scale = scale
+	frame:SetScale(scale)
 end
 
 function realm_name()
@@ -294,7 +291,7 @@ end
 
 tab_info = {}
 function M.tab(name)
-	local tab = T.map('name', name)
+	local tab = {name = name}
 	local tab_event = {
 		OPEN = function(f) tab.OPEN = f end,
 		CLOSE = function(f) tab.CLOSE = f end,
@@ -316,140 +313,106 @@ do
 	end
 end
 
-M.orig = setmetatable({[_G]=T.acquire()}, {__index=function(self, key) return self[_G][key] end})
-M.hook = T.vararg-function(arg)
+M.orig = setmetatable({[_G]={}}, {__index=function(self, key) return self[_G][key] end})
+M.hook = function(...) local arg = { n = select('#', ...), ... }
 	local name, object, handler
-	if getn(arg) == 3 then
+	if #arg == 3 then
 		name, object, handler = unpack(arg)
 	else
 		object, name, handler = _G, unpack(arg)
 	end
 	handler = handler or getfenv(3)[name]
-	orig[object] = orig[object] or T.acquire()
+	orig[object] = orig[object] or {}
 	assert(not orig[object][name], '"' .. name .. '" is already hooked into.')
 	orig[object][name], object[name] = object[name], handler
 	return hook
 end
 
 do
-	local locked
-	function M.bid_in_progress() return locked end
-	function M.place_bid(type, index, amount, on_success, on_failure)
+	local bid_state = { locked = nil }
+	local cancel_state = { locked = nil }
+
+	local function run_locked_action(state, label, expected_msg, busy_msg, on_success, on_failure, action_fn)
 		local function fail(reason)
 			if on_failure then
 				on_failure(reason)
 			else
-				aux_print('Bid failed: ' .. reason)
+				aux_print(label .. ' failed: ' .. reason)
 			end
 		end
-
-		if locked then
-			fail('another bid is already pending')
+		if state.locked then
+			fail(busy_msg)
 			return
+		end
+		state.locked = true
+		local finished, listener_id
+		local function finish(success, reason)
+			if finished then return end
+			finished = true
+			if listener_id then kill_listener(listener_id) end
+			state.locked = nil
+			if success then
+				if on_success then on_success() end
+			else
+				fail(reason)
+			end
+		end
+		listener_id = event_listener('CHAT_MSG_SYSTEM', function()
+			if arg1 == expected_msg then
+				finish(true)
+			end
+		end)
+		local ok, error_message = pcall(action_fn)
+		if not ok then
+			finish(false, tostring(error_message))
+			return
+		end
+		thread(when, later(8), function() finish(false, '等待服务器确认超时') end)
+	end
+
+	function M.bid_in_progress() return bid_state.locked end
+	function M.place_bid(type, index, amount, on_success, on_failure)
+		local function fail(reason)
+			if on_failure then on_failure(reason) else aux_print('竞标失败: ' .. reason) end
 		end
 		if not amount or amount < 1 or amount > 2000000000 then
-			fail('invalid bid amount')
+			fail('竞标金额无效')
 			return
 		end
-
 		local _, _, _, _, _, _, _, _, _, current_bid, high_bidder = GetAuctionItemInfo(type, index)
 		local credit = high_bidder and (current_bid or 0) or 0
 		if GetMoney() + credit < amount then
-			fail('not enough money')
+			fail('金币不足')
 			return
 		end
-
-		locked = true
-		local finished, listener_id
-		local function finish(success, reason)
-			if finished then return end
-			finished = true
-			if listener_id then kill_listener(listener_id) end
-			locked = nil
-			if success then
-				do (on_success or pass)() end
-			else
-				fail(reason)
-			end
-		end
-
-		listener_id = event_listener('CHAT_MSG_SYSTEM', function()
-			if arg1 == ERR_AUCTION_BID_PLACED then
-				finish(true)
-			end
-		end)
-
-		local ok, error_message = pcall(PlaceAuctionBid, type, index, amount)
-		if not ok then
-			finish(false, tostring(error_message))
-			return
-		end
-		thread(when, later(8), function() finish(false, 'server confirmation timed out') end)
+		run_locked_action(
+			bid_state,
+			'Bid',
+			ERR_AUCTION_BID_PLACED,
+			'已有另一笔竞标正在处理中',
+			on_success,
+			on_failure,
+			function() return PlaceAuctionBid(type, index, amount) end
+		)
 	end
-end
 
-do
-	local locked
-	function M.cancel_in_progress() return locked end
+	function M.cancel_in_progress() return cancel_state.locked end
 	function M.cancel_auction(index, on_success, on_failure)
-		local function fail(reason)
-			if on_failure then
-				on_failure(reason)
-			else
-				aux_print('Cancel failed: ' .. reason)
-			end
-		end
-		if locked then
-			fail('another cancellation is already pending')
-			return
-		end
-		locked = true
-		local finished, listener_id
-		local function finish(success, reason)
-			if finished then return end
-			finished = true
-			if listener_id then kill_listener(listener_id) end
-			locked = nil
-			if success then
-				do (on_success or pass)() end
-			else
-				fail(reason)
-			end
-		end
-		listener_id = event_listener('CHAT_MSG_SYSTEM', function()
-			if arg1 == ERR_AUCTION_REMOVED then
-				finish(true)
-			end
-		end)
-		local ok, error_message = pcall(CancelAuction, index)
-		if not ok then
-			finish(false, tostring(error_message))
-			return
-		end
-		thread(when, later(8), function() finish(false, 'server confirmation timed out') end)
+		run_locked_action(
+			cancel_state,
+			'Cancel',
+			ERR_AUCTION_REMOVED,
+			'已有另一笔取消正在处理中',
+			on_success,
+			on_failure,
+			function() return CancelAuction(index) end
+		)
 	end
-end
-
-function handle.LOAD2()
-	-- Emberveil maps the 768-high legacy UI canvas to the physical display.
-	-- A 1.0 addon scale therefore makes this 768x447 window much larger than
-	-- the reference layout. Migrate both the original default and the earlier
-	-- 0.68 Emberveil value to the scale measured from the supplied reference.
-	if tonumber(account_data.scale) == 1 or tonumber(account_data.scale) == .68 then
-		account_data.scale = .51
-	end
-	account_data.emberveil_scale_migrated = true
-	local scale = tonumber(account_data.scale) or .51
-	local max_width_scale = (UIParent:GetWidth() - 20) / frame:GetWidth()
-	local max_height_scale = (UIParent:GetHeight() - 20) / frame:GetHeight()
-	scale = max(.35, min(scale, max_width_scale, max_height_scale))
-	account_data.scale = scale
-	frame:SetScale(scale)
 end
 
 function AUCTION_HOUSE_SHOW()
 	if not ensure_auction_ui() then
-		aux_print('Unable to load Blizzard_AuctionUI backend.')
+		aux_print('无法加载 Blizzard_AuctionUI 组件。')
 		return
 	end
 	auction_house_open = true
@@ -473,7 +436,7 @@ do
 		auction_house_open = nil
 		current_bidder_page = nil
 		current_owner_page = nil
-		for _, handler in handlers do
+		for _, handler in pairs(handlers) do
 			handler()
 		end
 		set_tab()
@@ -542,7 +505,7 @@ function auction_ui_loaded()
 		end
 	end)
 	hook('AuctionFrame_Show', _G, pass)
-	hook('ShowUIPanel', T.vararg-function(arg)
+	hook('ShowUIPanel', function(...) local arg = { n = select('#', ...), ... }
 		if arg[1] == AuctionFrame then return AuctionFrame:Show() end
 		return orig.ShowUIPanel(unpack(arg))
 	end)
@@ -551,7 +514,7 @@ function auction_ui_loaded()
 	return true
 end
 
-AuctionFrameBrowse_OnEvent = T.vararg-function(arg)
+AuctionFrameBrowse_OnEvent = function(...) local arg = { n = select('#', ...), ... }
 	-- AUXADD queries the auction list while Blizzard's Browse frame is hidden.
 	-- Its stock handler assumes OnShow already initialized .page and crashes
 	-- when AUCTION_ITEM_LIST_UPDATE arrives first.
@@ -561,7 +524,7 @@ AuctionFrameBrowse_OnEvent = T.vararg-function(arg)
 	end
 end
 
-AuctionFrameBid_OnEvent = T.vararg-function(arg)
+AuctionFrameBid_OnEvent = function(...) local arg = { n = select('#', ...), ... }
 	-- The bidder frame has the same deferred .page initialization as Browse.
 	if AuctionFrameBid:IsVisible() then
 		AuctionFrameBid.page = AuctionFrameBid.page or 0
@@ -569,7 +532,7 @@ AuctionFrameBid_OnEvent = T.vararg-function(arg)
 	end
 end
 
-AuctionFrameAuctions_OnEvent = T.vararg-function(arg)
+AuctionFrameAuctions_OnEvent = function(...) local arg = { n = select('#', ...), ... }
     if AuctionFrameAuctions:IsVisible() then
 	    AuctionFrameAuctions.page = AuctionFrameAuctions.page or 0
 	    return orig.AuctionFrameAuctions_OnEvent(unpack(arg))
@@ -579,5 +542,126 @@ end
 if AuctionFrame then
 	auction_ui_loaded()
 end
+end
 
+-- [control.lua]
+module 'aux'
+
+
+do
+local event_frame = CreateFrame'Frame'
+
+local listeners, threads = {}, {}
+
+local thread_id
+function M.thread_id() return thread_id end
+
+function handle.LOAD()
+	event_frame:SetScript('OnUpdate', UPDATE)
+	event_frame:SetScript('OnEvent', EVENT)
+end
+
+function EVENT()
+	for id, listener in pairs(listeners) do
+		if listener.killed then
+			listeners[id] = nil
+		elseif event == listener.event then
+			listener.cb(listener.kill)
+		end
+	end
+end
+
+do
+	function UPDATE()
+		for _, listener in pairs(listeners) do
+			local event, needed = listener.event, false
+			for _, listener in pairs(listeners) do
+				needed = needed or listener.event == event and not listener.killed
+			end
+			if not needed then
+				event_frame:UnregisterEvent(event)
+			end
+		end
+
+		for id, thread in pairs(threads) do
+			if thread.killed or not thread.k then
+				threads[id] = nil
+			else
+				local k = thread.k
+				thread.k = nil
+				thread_id = id
+				k()
+				thread_id = nil
+			end
+		end
+	end
+end
+
+do
+	local id = 0
+	function unique_id()
+		id = id + 1
+		return id
+	end
+end
+
+function M.kill_listener(listener_id)
+	local listener = listeners[listener_id]
+	if listener then
+		listener.killed = true
+	end
+end
+
+function M.kill_thread(thread_id)
+	local thread = threads[thread_id]
+	if thread then
+		thread.killed = true
+	end
+end
+
+function M.event_listener(event, cb)
+	local listener_id = unique_id()
+	listeners[listener_id] = {
+	event = event,
+	cb = cb,
+	kill = function(...) local arg = { n = select('#', ...), ... } if arg.n == 0 or arg[1] then kill_listener(listener_id) end end,
+}
+	event_frame:RegisterEvent(event)
+	return listener_id
+end
+
+function M.on_next_event(event, callback)
+	event_listener(event, function(kill) callback(); kill() end)
+end
+
+do
+	local mt = {
+		__call = function(self)
+			return self.f(unpack(self))
+		end,
+	}
+
+	M.thread = function(...) local arg = { n = select('#', ...), ... }
+		arg.f = tremove(arg, 1)
+		local thread_id = unique_id()
+		threads[thread_id] = {k = setmetatable(arg, mt)}
+		return thread_id
+	end
+
+	M.wait = function(...) local arg = { n = select('#', ...), ... }
+		arg.f = tremove(arg, 1)
+		threads[thread_id].k = setmetatable(arg, mt)
+	end
+end
+
+M.when = function(...) local arg = { n = select('#', ...), ... }
+	local c = tremove(arg, 1)
+	local k = tremove(arg, 1)
+	if c() then
+		return k(unpack(arg))
+	else
+		return wait(when, c, k, unpack(arg))
+	end
+end
+end
 

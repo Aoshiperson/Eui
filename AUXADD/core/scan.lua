@@ -1,6 +1,90 @@
+-- [util/filter.lua]
+module 'aux.util.filter'
+do
+local aux = require 'aux'
+local info = require 'aux.util.info'
+
+function M.quote(name)
+	return '<' .. name .. '>'
+end
+
+function M.unquote(name)
+	return select(3, strfind(name, '^<(.*)>$')) or name
+end
+
+function M.parse_filter_string(str)
+	local parts = str and aux.map(aux.split(str, '/'), function(part) return strlower(aux.trim(part)) end) or {}
+	local name = parts[1] and unquote(parts[1]) or ''
+	if strlen(name) > 63 then
+		return nil, '物品名称不能超过 63 个字符'
+	end
+	local exact = parts[2] == 'exact' and name ~= ''
+	local blizzard = { name = name, exact = exact and 1 or nil }
+	local components = {}
+	if name ~= '' then
+		tinsert(components, {'blizzard', 'name', name, name})
+	end
+	if exact then
+		tinsert(components, {'blizzard', 'exact', 'exact', 1})
+	end
+	return { components = components, blizzard = blizzard, post = {} }
+end
+
+local function build_blizzard_query(filter)
+	local f = filter.blizzard
+	local query = { name = f.name }
+	local item_id = f.name and f.name ~= '' and info.item_id(f.name)
+	local item_info = item_id and info.item(item_id)
+	if f.exact and item_info then
+		local class_index = info.item_class_index(item_info.class)
+		local subclass_index = info.item_subclass_index(class_index or 0, item_info.subclass)
+		local slot_index = info.item_slot_index(class_index or 0, subclass_index or 0, item_info.slot)
+		query.min_level = item_info.level
+		query.max_level = item_info.level
+		query.usable = item_info.usable
+		query.class = class_index
+		query.subclass = subclass_index
+		query.slot = slot_index
+		query.quality = item_info.quality
+	end
+	return query
+end
+
+function M.query(filter_string)
+	local filter, err = parse_filter_string(filter_string)
+	if not filter then
+		return nil, {}, err
+	end
+	local exact_name = filter.blizzard.exact and filter.blizzard.name
+	return {
+		blizzard_query = build_blizzard_query(filter),
+		validator = function(record)
+			if not exact_name then return true end
+			local item_info = info.item(record.item_id)
+			return item_info and strlower(item_info.name) == exact_name
+		end,
+		prettified = exact_name and (info.display_name(info.item_id(exact_name)) or aux.color.orange('[' .. exact_name .. ']')) or filter.blizzard.name,
+	}, {}
+end
+
+function M.queries(filter_string)
+	local parts = aux.split(filter_string or '', ';')
+	local queries = {}
+	for _, str in ipairs(parts) do
+		local q, _, err = query(str)
+		if not q then
+			return nil, err
+		end
+		tinsert(queries, q)
+	end
+	return queries
+end
+end
+
+-- [core/scan.lua]
 module 'aux.core.scan'
 
-local T = require 'T'
+do
 local aux = require 'aux'
 local info = require 'aux.util.info'
 local history = require 'aux.core.history'
@@ -29,8 +113,8 @@ do
 	end
 
 	function M.abort(scan_id)
-		local aborted = T.acquire()
-		for type, state in scan_states do
+		local aborted = {}
+		for type, state in pairs(scan_states) do
 			if not scan_id or state.id == scan_id then
 				if state.listener_id then
 					aux.kill_listener(state.listener_id)
@@ -41,7 +125,7 @@ do
 				tinsert(aborted, state)
 			end
 		end
-		for _, state in aborted do
+		for _, state in pairs(aborted) do
 			do (state.params.on_abort or pass)() end
 		end
 	end
@@ -62,7 +146,7 @@ do
 	end
 
 	function get_state()
-		for _, state in scan_states do
+		for _, state in pairs(scan_states) do
 			if state.id == aux.thread_id() then
 				return state
 			end
@@ -123,7 +207,7 @@ do
 				get_state().attempt_page = get_state().page
 				get_state().query_attempts = 1
 			end
-			local blizzard_query = get_query().blizzard_query or T.acquire()
+			local blizzard_query = get_query().blizzard_query or {}
 			QueryAuctionItems(
 				blizzard_query.name,
 				blizzard_query.min_level,
@@ -171,29 +255,7 @@ function scan_page(i)
 		
 		history.process_auction(auction_info)
 		
-		if (get_state().params.auto_buy_validator or pass)(auction_info) and auction_info.buyout_price >0 and auction_info.owner ~= UnitName("player") then
-			local send_signal, signal_received = aux.signal()
-			aux.when(signal_received, function()
-				if signal_received()[1] then
-					local state = get_state()
-					state.resume_index = i
-					state.resume_signature = auction_info.search_signature
-					state.refresh_attempts = 0
-					state.attempt_query = nil
-					state.attempt_page = nil
-					state.query_attempts = nil
-					return submit_query()
-				end
-				return scan_page(i + 1)
-			end)
-			return aux.place_bid(auction_info.query_type, auction_info.index, auction_info.buyout_price, function() send_signal(true) end, function() send_signal(false) end)
-		elseif (get_state().params.auto_bid_validator or pass)(auction_info) and auction_info.owner ~= UnitName("player") and auction_info.high_bidder == nil then
-			local send_signal, signal_received = aux.signal()
-			aux.when(signal_received, function()
-				return scan_page(i + 1)
-			end)
-			return aux.place_bid(auction_info.query_type, auction_info.index, auction_info.bid_price, function() send_signal(true) end, function() send_signal(false) end)
-		elseif not get_query().validator or get_query().validator(auction_info) then
+		if not get_query().validator or get_query().validator(auction_info) then
 			do (get_state().params.on_auction or pass)(auction_info) end
 		end
 	end
@@ -221,7 +283,7 @@ function accept_results()
 			if (state.refresh_attempts or 0) < 3 then
 				return submit_query()
 			end
-			aux.print('Auction list did not refresh after buyout; scan aborted to prevent a duplicate purchase.')
+			aux.print('买断后拍卖列表未刷新，已中止扫描以防重复购买。')
 			return abort(state.id)
 		end
 
@@ -253,7 +315,7 @@ function wait_for_paged_results(query_type)
 		if (aux.auction_update_generation(query_type) or 0) > submitted_generation then
 			return accept_results()
 		end
-		aux.print('Auction ' .. query_type .. ' request timed out.')
+		aux.print('拍卖 ' .. query_type .. ' 请求超时。')
 		return abort(get_state().id)
 	end)
 end
@@ -286,7 +348,7 @@ function wait_for_list_results()
 			if get_state().query_attempts < 3 then
 				return submit_query()
 			end
-			aux.print('Auction list request timed out after 3 attempts.')
+			aux.print('拍卖列表请求连续 3 次超时。')
 			return abort(get_state().id)
 		else
 			return accept_results()
@@ -303,5 +365,108 @@ function owner_data_complete()
     end
     return true
 end
+end
 
+-- [util/scan.lua]
+module 'aux.util.scan'
+
+do
+local aux = require 'aux'
+local info = require 'aux.util.info'
+local filter_util = require 'aux.util.filter'
+local scan = require 'aux.core.scan'
+
+function M.test(record, index)
+	if not record or not index then return false end
+	if record.max_charges then
+		local auction_record = info.auction(index, record.query_type)
+		return auction_record and auction_record.search_signature == record.search_signature
+	end
+
+	local link = GetAuctionItemLink(record.query_type, index)
+	if not link then return false end
+
+	local item_id, suffix_id, _, enchant_id = info.parse_link(link)
+	local _, _, count, _, _, _, start_price, min_increment, buyout_price, high_bid, high_bidder, owner = GetAuctionItemInfo(record.query_type, index)
+	if not count then return false end
+
+	local duration = GetAuctionItemTimeLeft(record.query_type, index)
+	local bid_price = high_bid > 0 and (high_bid + min_increment) or start_price
+	local bidder_flag = record.query_type == 'owner' and (high_bidder or '') or (high_bidder and 1 or 0)
+	local owner_flag = aux.account_data.ignore_owner and (info.is_player(owner) and 0 or 1) or (owner or '?')
+
+	local sig = item_id .. ':' .. suffix_id .. ':' .. enchant_id .. ':' .. start_price .. ':' .. buyout_price .. ':' .. bid_price .. ':' .. count .. ':' .. duration .. ':' .. bidder_flag .. ':' .. owner_flag
+	return sig == record.search_signature
+end
+
+function M.find(auction_record, status_bar, on_abort, on_failure, on_success)
+
+    local queries = {{}}
+
+    if auction_record.blizzard_query then
+        local blizzard_query1 = aux.copy(auction_record.blizzard_query)
+        blizzard_query1.first_page = auction_record.page
+        blizzard_query1.last_page = auction_record.page
+        tinsert(queries, {blizzard_query = blizzard_query1})
+
+        if auction_record.page > 0 then
+            local blizzard_query2 = aux.copy(auction_record.blizzard_query)
+            blizzard_query2.first_page = auction_record.page - 1
+            blizzard_query2.last_page = auction_record.page - 1
+            tinsert(queries, {blizzard_query = blizzard_query2})
+        end
+
+        local item_query = item_query(auction_record.item_id, 0, 0)
+        if not aux.eq(auction_record.blizzard_query, item_query.blizzard_query) then
+            tinsert(queries, item_query)
+        end
+    end
+
+    local found
+    return scan.start{
+        type = auction_record.query_type,
+        queries = queries,
+        on_scan_start = function()
+            status_bar:update_status(0, 0)
+            status_bar:set_text('正在校验该拍卖...')
+        end,
+        on_start_query = function(query_index)
+            status_bar:update_status((query_index - 1) / #queries, 0)
+        end,
+        on_auction = function(record)
+            if test(auction_record, record.index) then
+                found = true
+                scan.stop()
+                status_bar:update_status(1, 1)
+                status_bar:set_text('已选中，可竞标或一口价')
+                return on_success(record.index)
+            end
+        end,
+        on_abort = function()
+            if not found then
+                status_bar:update_status(1, 1)
+                status_bar:set_text('该拍卖已失效')
+                return on_abort()
+            end
+        end,
+        on_complete = function()
+	        if not found then
+	            status_bar:update_status(1, 1)
+	            status_bar:set_text('该拍卖已失效')
+	            return on_failure()
+	        end
+        end,
+    }
+end
+
+function M.item_query(item_id, first_page, last_page)
+	local item_info = info.item(item_id)
+    if item_info then
+        local query = filter_util.query(item_info.name .. '/exact')
+        query.blizzard_query.first_page = first_page
+        query.blizzard_query.last_page = last_page
+        return {validator = query.validator, blizzard_query = query.blizzard_query}
+    end
+end
+end
 

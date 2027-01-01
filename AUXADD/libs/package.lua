@@ -1,3 +1,4 @@
+-- [libs/package.lua]
 if module then return end
 local _G, setfenv, setmetatable = getfenv(0), setfenv, setmetatable
 local environments, interfaces = {}, {}
