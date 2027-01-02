@@ -1,368 +1,48 @@
+BEB = BEB or {}
 
-BEB_SELECTOR_LABELS = {
-    BEBGeneralSelector = "³£¹æ",
-    BEBColorsSelector = "ÑÕÉ«",
-    BEBPlacementSelector = "³ß´ç/Î»ÖÃ"
+BEB.TEXTVARTEXT = {
+  rested = "Rested",
+  unrested = "Unrested",
+  fullyrested = "Fully Rested",
+  resting = "Resting",
 }
 
-BEB_BUTTONLABELS = {
-    BEBBackgroundColorButton = "±³¾°ÑÕÉ«",
-    BEBXpUnrestedColorButton = "Î´ĞİÏ¢¾­Ñé",
-    BEBXpRestedColorButton = "ÒÑĞİÏ¢¾­Ñé",
-    BEBXpMaxRestedColorButton = "ÂúĞİÏ¢¾­Ñé",
-    BEBRestedBarColorButton = "ĞİÏ¢¾­ÑéÌõ",
-    BEBRestedBarMaxColorButton = "ÂúĞİÏ¢¾­ÑéÌõ",
-    BEBMarkerUnrestColorButton = "±ê¼Ç£ºÎ´ĞİÏ¢",
-    BEBMarkerRestColorButton = "±ê¼Ç£ºÒÑĞİÏ¢",
-    BEBMarkerMaxrestColorButton = "±ê¼Ç£ºÂúĞİÏ¢",
-    BEBTickUnrestColorButton = "¿Ì¶È£ºÎ´ĞİÏ¢",
-    BEBTickRestColorButton = "¿Ì¶È£ºÒÑĞİÏ¢",
-    BEBTickMaxrestColorButton = "¿Ì¶È£ºÂúĞİÏ¢",
-    BEBRestedTickRestColorButton = "ĞİÏ¢¿Ì¶È",
-    BEBRestedTickMaxrestColorButton = "ÂúĞİÏ¢¿Ì¶È",
-    BEBBarTextUnrestColorButton = "ÎÄ×Ö£ºÎ´ĞİÏ¢",
-    BEBBarTextRestColorButton = "ÎÄ×Ö£ºÒÑĞİÏ¢",
-    BEBBarTextMaxrestColorButton = "ÎÄ×Ö£ºÂúĞİÏ¢"
+BEB.LOCALIZED = {
+  RestedSearchString = "(%d+) exp (%S+) bonus",
+  XpSearchString = "dies, you gain (%d+) experience%.",
 }
 
-BEB_HEADINGS = {
-    BEBXpBarHeading = "¾­ÑéÌõ",
-    BEBRestedBarHeading = "ĞİÏ¢¾­ÑéÌõ",
-    BEBMarkerHeading = "±ê¼ÇÍ¼ĞÎ",
-    BEBTickHeading = "¾­ÑéÌõÄ©¶Ë¿Ì¶È",
-    BEBRestedTickHeading = "ĞİÏ¢¾­Ñé½áÊøÎ»ÖÃ¿Ì¶È",
-    BEBBarTextHeading = "¾­ÑéÌõÉÏµÄÎÄ×Ö",
-    BEBMainSizeHeading = "ÕûÌå³ß´ç",
-    BEBTickSizeHeading = "¿Ì¶È³ß´ç",
-    BEBMainPositionControlsTitle = "ÕûÌåÎ»ÖÃ",
-    BEBTickPositionControlsTitle = "¿Ì¶ÈÎ»ÖÃ",
-    BEB_MainAttachPointButton_Label = "ÌõµÄÃªµã",
-    BEB_MainAttachToPointButton_Label = "Ïà¶ÔÃªµã",
-    BEB_MainAttachToFrame_Label = "¸½×Åµ½µÄ¿òÌå",
-    BEB_TextStringFrame_Label = "ÏÔÊ¾ÔÚÌõÉÏµÄÎÄ×Ö"
-}
-
-BEB_CHECKBUTTONLABELS = {
-    BEBEnabledButton = "ÆôÓÃ",
-    BEBShowMarksButton = "ÏÔÊ¾±ê¼Ç",
-    BEBShowXpTicksButton = "ÏÔÊ¾¾­ÑéÌõÄ©¶Ë¿Ì¶È",
-    BEBShowRestedXpTicksButton = "ÏÔÊ¾ĞİÏ¢¾­Ñé½áÊø¿Ì¶È",
-    BEBShowBackgroundButton = "ÏÔÊ¾±³¾°",
-    BEBShowXpTextButton = "ÏÔÊ¾¾­ÑéÎÄ×Ö",
-    BEBFlashHighlightButton = "ĞİÏ¢¿Ì¶ÈÉÁË¸ÌáÊ¾",
-    BEBTextOnMouseoverButton = "Êó±êĞüÍ£Ê±²ÅÏÔÊ¾ÎÄ×Ö",
-    BEBShowRestedBarButton = "ÏÔÊ¾ĞİÏ¢¾­ÑéÌõ",
-    BEBUnlockBarButton = "ÔÊĞíÍÏ¶¯¾­ÑéÌõ"
-}
-
-BEB_TEXT = {
-    height = "¸ß¶È",
-    width = "¿í¶È",
-    fontsize = "×ÖÌå´óĞ¡",
-    validcommands = "¿ÉÓÃÃüÁî£º/beb [defaults, enable, disable, help]¡£Ö±½ÓÊäÈë /beb ½«´ò¿ªÉèÖÃ½çÃæ¡£",
-    invalidcommand = "ÎŞĞ§ÃüÁî£¬ÇëÊäÈë /beb help ²é¿´ÃüÁîÁĞ±í¡£",
-    xpnomatch1 = "±í¸ñÓëÓÎÏ·ÄÚµÈ¼¶¾­Ñé²»Æ¥Åä£¬Çë·¢ËÍÓÊ¼şÖÁ futrtrubl@hotmail.com£»BEB: LVL=",
-    xpnomatch2 = ", ±í¸ñ¾­Ñé=",
-    xpnomatch3 = ", Êµ¼Ê¾­Ñé=",
-    alreadyenabled = "BEB ÒÑÆôÓÃ¡£",
-    alreadydisabled = "BEB ÒÑ½ûÓÃ¡£",
-    framelocked = "BEB ¿òÌåÒÑËø¶¨¡£ÈçĞèÒÆ¶¯£¬ÇëÏÈ½âËø¡£",
-    loaded = "BEB ÒÑ¼ÓÔØ",
-    optionstextwasmouseover = "BEB£ºÎÄ×ÖÔ­±¾ÉèÖÃÎªÊó±êĞüÍ£ÏÔÊ¾£¬ÏÖÒÑ¹Ø±Õ¸ÃÑ¡Ïî¡£",
-    optionstextwashidden = "BEB£ºÎÄ×ÖÔ­±¾ÉèÖÃÎª²»ÏÔÊ¾£¬ÏÖÒÑÆôÓÃÏÔÊ¾¡£",
-    framewasinvalid = "BEB£º¸½×ÅµÄ¿òÌå²»´æÔÚ»òÎŞĞ§£¬ÇëÊ¹ÓÃ /beb ¸ü¸Ä¸½×Å¿òÌå¡£",
-    frameisinvalid = "BEB£ºÄãÊäÈëµÄ¿òÌå²»´æÔÚ»òÎŞĞ§¡£",
-    rested = "ÒÑĞİÏ¢",
-    unrested = "Î´ĞİÏ¢",
-    fullyrested = "ÂúĞİÏ¢",
-    resting = "ĞİÏ¢ÖĞ"
-}
-BEB_ATTACHPOINTS = {
-    TOP = "ÉÏ",
-    BOTTOM = "ÏÂ",
-    LEFT = "×ó",
-    RIGHT = "ÓÒ",
-    TOPLEFT = "×óÉÏ",
-    TOPRIGHT = "ÓÒÉÏ",
-    BOTTOMLEFT = "×óÏÂ",
-    BOTTONRIGHT = "ÓÒÏÂ",
-    CENTER = "¾ÓÖĞ"
-}
-
-BEB_UIATTACHFRAMES = {
-    UIParent = "UI ¸¸¿òÌå",
-    MainMenuExpBar = "ÏµÍ³¾­ÑéÌõ",
-    MainMenuBar = "ÏµÍ³Ö÷¶¯×÷Ìõ",
-    ChatFrame1 = "ÁÄÌì¿òÌå",
-    MinimapCluster = "Ğ¡µØÍ¼"
-}
-
-BEB_VARIABLE_FUNCTIONS_DESCIPTIONS = {
-    ["$plv"] = "$plv ½ÇÉ«µÈ¼¶¡£",
-    ["$cxp"] = "$cxp µ±Ç°µÈ¼¶µÄ¾­ÑéÖµ¡£",
-    ["$mxp"] = "$mxp µ±Ç°µÈ¼¶ËùĞè×Ü¾­Ñé¡£",
-    ["$rxp"] = "$rxp ÓÎÏ·±¨¸æµÄĞİÏ¢¾­Ñé¡£",
-    ["$Rxp"] = "$Rxp Êµ¼Êµ±Ç°ĞİÏ¢¾­Ñé¡£",
-    ["$Cxp"] = "$Cxp ½ÇÉ«ÀÛ¼Æ»ñµÃµÄ×Ü¾­Ñé¡£",
-    ["$Mxp"] = "$Mxp ¾àÀëÎŞ·¨ÔÙ»ñµÃ¾­ÑéµÄÊ£Óà¾­Ñé¡£",
-    ["$txp"] = "$txp Éı¼¶ËùĞè¾­Ñé¡£",
-    ["$Txp"] = "$Txp ¾àÀë 60 ¼¶ËùĞè¾­Ñé¡£",
-    ["$pdl"] = "$pdl µ±Ç°µÈ¼¶½ø¶È°Ù·Ö±È¡£",
-    ["$Pdl"] = "$Pdl ¾àÀë 60 ¼¶µÄÕûÌå½ø¶È°Ù·Ö±È¡£",
-    ["$ptl"] = "$ptl µ±Ç°µÈ¼¶Ê£Óà°Ù·Ö±È¡£",
-    ["$res"] = "$res ÈôÕıÔÚĞİÏ¢ÔòÏÔÊ¾¡°ĞİÏ¢ÖĞ¡±¡£",
-    ["$rst"] = "$rst ÏÔÊ¾¡°Î´ĞİÏ¢¡±¡¢¡°ÒÑĞİÏ¢¡±»ò¡°ÂúĞİÏ¢¡±¡£",
-    ["$ptx"] = "$ptx ³èÎïµ±Ç°µÈ¼¶¾­Ñé¡£",
-    ["$pty"] = "$pty ³èÎïµ±Ç°µÈ¼¶ËùĞè×Ü¾­Ñé¡£",
-    ["$ppc"] = "$ppc ³èÎïµ±Ç°µÈ¼¶½ø¶È°Ù·Ö±È¡£",
-    ["$ppn"] = "$ppn ³èÎïµ±Ç°µÈ¼¶Ê£Óà°Ù·Ö±È¡£",
-    ["$pxg"] = "$pxg ³èÎïÉı¼¶ËùĞè¾­Ñé¡£"
-}
-
-
-
-
-
-
-BEB_ARROWLEFT =					"<"
-BEB_ARROWRIGHT =					">"
-
-BEB_VARIABLE_FUNCTIONS = {
-	["$plv"] = {
-		func =	function() return UnitLevel("player") end,
-		events =	{"PLAYER_LEVEL_UP"}
-	},
-
-	["$cxp"] = {
-		func =	function()
-					if (UnitXP("player")) then
-						return UnitXP("player")
-					else
-						return 0
-					end
-				end,
-		events =	{"PLAYER_LEVEL_UP", "PLAYER_XP_UPDATE"}
-	},
-
-	["$mxp"] = {
-		func =	function() return UnitXPMax("player") end,
-		events =	{"PLAYER_LEVEL_UP"}
-	},
-
-	["$rxp"] = {
-		func =	function()
-					if (GetXPExhaustion()) then
-						return GetXPExhaustion()
-					else
-						return 0
-					end
-				end,
-		events =	{"PLAYER_LEVEL_UP", "PLAYER_XP_UPDATE", "UPDATE_EXHAUSTION"}
-	},
-
-	["$Rxp"] = {
-		func =	function()
-					if (GetXPExhaustion()) then
-						return (GetXPExhaustion()/2)
-					else
-						return 0
-					end
-				end,
-		events =	{"PLAYER_LEVEL_UP", "PLAYER_XP_UPDATE", "UPDATE_EXHAUSTION"}
-	},
-
-	["$Cxp"] = {
-		func =	function()
-					local xpdone
-					if (UnitXP("player")) then
-						xpdone = UnitXP("player")
-					else
-						xpdone = 0
-					end
-					for i=1,(UnitLevel("player")-1) do
-						xpdone = xpdone + BEBXpPerLvl[i]
-					end
-					return xpdone
-				end,
-		events =	{"PLAYER_LEVEL_UP", "PLAYER_XP_UPDATE"}
-	},
-
-	["$Mxp"] = {
-		func =	function()
-					local xptodo
-					if (UnitXP("player")) then
-						xptodo = UnitXPMax("player") - UnitXP("player")
-					else
-						xptodo = UnitXPMax("player")
-					end
-					for i=(UnitLevel("player")+1),60 do
-						xptodo = xptodo + BEBXpPerLvl[i]
-					end
-					return xptodo
-				end,
-		events =	{"PLAYER_LEVEL_UP", "PLAYER_XP_UPDATE"}
-	},
-
-	["$txp"] = {
-		func =	function()
-					if (UnitXP("player")) then
-						return UnitXPMax("player") - UnitXP("player")
-					else
-						return UnitXPMax("player")
-					end
-				end,
-		events =	{"PLAYER_LEVEL_UP", "PLAYER_XP_UPDATE"}
-	},
-
-	["$Txp"] = {
-		func =	function()
-					local xptodo
-					if (UnitXP("player")) then
-						xptodo = UnitXPMax("player") - UnitXP("player")
-					else
-						xptodo = UnitXPMax("player")
-					end
-					for i=(UnitLevel("player")+1),59 do
-						xptodo = xptodo + BEBXpPerLvl[i]
-					end
-					return xptodo
-				end,
-		events =	{"PLAYER_LEVEL_UP", "PLAYER_XP_UPDATE"}
-	},
-
-	["$pdl"] = {
-		func =	function()
-					if (UnitXP("player")) then
-						return math.floor((UnitXP("player")/UnitXPMax("player"))*100)
-					else
-						return 0
-					end
-				end,
-		events =	{"PLAYER_LEVEL_UP", "PLAYER_XP_UPDATE"}
-	},
-
-	["$Pdl"] = {
-		func =	function()
-					local xpdone
-					if (UnitXP("player")) then
-						xpdone = UnitXP("player")
-					else
-						xpdone = 0
-					end
-					for i=1,(UnitLevel("player")-1) do
-						xpdone = xpdone + BEBXpPerLvl[i]
-					end
-					return math.floor((xpdone/4302200)*100)
-				end,
-		events =	{"PLAYER_LEVEL_UP", "PLAYER_XP_UPDATE"}
-	},
-
-	["$ptl"] = {
-		func =	function()
-					if (UnitXP("player")) then
-						return math.floor(((UnitXPMax("player") - UnitXP("player"))/UnitXPMax("player"))*100)
-					else
-						return 0
-					end
-				end,
-		events =	{"PLAYER_LEVEL_UP", "PLAYER_XP_UPDATE"}
-	},
-
-	["$res"] = {
-		func =	function()
-					if (IsResting() == 1) then
-						return BEB_TEXT.resting
-					else
-						return ""
-					end
-				end,
-		events =	{"PLAYER_UPDATE_RESTING"}
-	},
-
-	["$rst"] = {
-		func =	function()
-					if (GetRestState() == 1) then
-						if (GetXPExhaustion() == (UnitXPMax("player")*1.5)) then
-							return BEB_TEXT.fullyrested
-						else
-							return BEB_TEXT.rested
-						end
-					else
-						return BEB_TEXT.unrested
-					end
-				end,
-		events =	{"UPDATE_EXHAUSTION"}
-	},
-	-- Pet Current XP
-	["$ptx"] = {
-		func =	function()
-					if (GetPetExperience()) then
-						local x = GetPetExperience();
-						return x
-					else
-						return ""
-					end
-				end,
-		events = {"UNIT_PET_EXPERIENCE"}
-	},
-	-- Pet XP Needed to Level
-	["$pty"] = {
-		func =	function(text, unit)
-					if (GetPetExperience()) then
-						local _,x = GetPetExperience();
-						return x
-					else
-						return ""
-					end
-				end,
-		events = {"UNIT_PET_EXPERIENCE"}
-	},
-	-- Pet XP Percent Complete
-	["$ppc"] = {
-		func =	function()
-					if (GetPetExperience()) then
-						local min,max = GetPetExperience();
-						if (max and min and max > 0) then
-							return math.floor((min / max) * 100);
-						else
-							return ""
-						end
-					else
-						return ""
-					end
-				end,
-		events = {"UNIT_PET_EXPERIENCE"}
-	},
-	-- Pet XP Percent Needed
-	["$ppn"] = {
-		func =	function()
-					if (GetPetExperience()) then
-						local min,max = GetPetExperience();
-						if (max and min and max > 0) then
-							return math.floor(((max-min)/max)*100);
-						else
-							return ""
-						end
-					else
-						return ""
-					end
-				end,
-		events = {"UNIT_PET_EXPERIENCE"}
-	},
-	-- Pet XP To Go
-	["$pxg"] = {
-		func =	function(text, unit)
-					if (GetPetExperience()) then
-						local min,max = GetPetExperience();
-						if (max and min and max > 0) then
-							return (max - min);
-						else
-							return ""
-						end
-					else
-						return ""
-					end
-				end,
-		events = {"UNIT_PET_EXPERIENCE"}
-	}
-}
+if (GetLocale() == "zhCN") then
+  BEB.TEXTVARTEXT = {
+    rested = "å·²ä¼‘æ¯",
+    unrested = "æœªä¼‘æ¯",
+    fullyrested = "å®Œå…¨ä¼‘æ¯",
+    resting = "ä¼‘æ¯ä¸­",
+  }
+  BEB.LOCALIZED = {
+    RestedSearchString = "ç²¾åŠ›å……æ²›.*(%d+)",
+    XpSearchString = "æ­»äº¡ï¼Œä½ è·å¾—äº†(%d+)ç‚¹ç»éªŒå€¼",
+  }
+elseif (GetLocale() == "deDE") then
+  BEB.TEXTVARTEXT = {
+    rested = "Ausgeruht",
+    unrested = "Unausgeruht",
+    fullyrested = "VollstÃ¤ndig ausgeruht",
+    resting = "Ausruhen",
+  }
+  BEB.LOCALIZED = {
+    RestedSearchString = "(%d+) Erf. (%S+) Bonus",
+    XpSearchString = "stirbt, Ihr bekommt (%d+) Erfahrung%.",
+  }
+elseif (GetLocale() == "frFR") then
+  BEB.TEXTVARTEXT = {
+    rested = "ReposÃ©",
+    unrested = "Pas reposÃ©",
+    fullyrested = "EntiÃ¨rement reposÃ©",
+    resting = "En repos",
+  }
+  BEB.LOCALIZED = {
+    RestedSearchString = "(%d+) exp (%S+) bonus",
+    XpSearchString = "succombe, vous gagnez (%d+) points d'expÃ©rience%.",
+  }
+end

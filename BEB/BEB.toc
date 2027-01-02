@@ -1,5 +1,6 @@
 ## Interface: 11200
-## Title: BasicExperienceBar (Standalone)
+## Title: |cffffffff[|r|cff33ff99经验条|r|cffffffff]|r BasicExperienceBar (Standalone)
+## Notes: Standalone BasicExperienceBar adapted for Emberveil (Lua 5.1).
 
 BEBLocalization.lua
 BEBConfig.lua
