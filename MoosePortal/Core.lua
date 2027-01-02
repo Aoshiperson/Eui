@@ -3,12 +3,12 @@ local MP = MoosePortal
 local L = MP.L
 
 -- Constants
-MP.LIST_TYPES = {
+MP.LIST_TYPES = MP.LIST_TYPES or {
     BLOCK = 1,
     ALLOW = 2,
 }
 
-MP.ENTRY_TYPES = {
+MP.ENTRY_TYPES = MP.ENTRY_TYPES or {
     PLAYER = 1,
     GUILD = 2,
     REALM = 3,
@@ -67,111 +67,15 @@ local function mergeDefaults(dst, src)
     return dst
 end
 
--- ============================================================================
--- 硬编码预设关键词配置（纯内存模式，每次登录/重载界面都会直接按此表初始化）
--- 可在分发或加载插件前直接修改、增删此表中的规则；界面中的修改仅在当前会话生效。
--- ============================================================================
-local PRESET_KEYWORDS = {
-    -- 预设 1：密语回复 "1" 自动组队（5 人小队）
-    {
-        active = true,                  -- 是否默认启用该规则（true=启用，false=停用）
-        name = "1",                     -- 触发关键词内容（同时作为默认规则名称）
-        caseSensitive = false,          -- 是否区分大小写（false=不区分）
-        fullMatch = false,               -- 是否要求整条消息完全匹配关键词（false=包含即触发）
-        plainMatch = true,              -- 是否纯文本匹配（true=禁用 Lua 正则/模式匹配，false=启用模式匹配）
-        friendsOnly = false,            -- 是否仅限好友列表中的玩家触发（true=仅好友，false=所有人）
-        maxGroupSize = 5,               -- 最大队伍人数上限（超过该人数后不再发送邀请，范围 2~40）
-        convertGroupToRaid = false,     -- 满 5 人时是否自动转为团队（false=不自动转团，true=自动转团）
-        inviteThrottleTime = 10,        -- 同一玩家触发该规则的冷却时间（单位：秒）
-        channels = {                    -- 监听的聊天频道（true=监听，未写或 false=不监听）
-            CHAT_MSG_WHISPER = true,    -- 密语频道（可用频道：WHISPER/SAY/YELL/GUILD/PARTY/RAID/CHANNEL）
-        },
-        listType = MP.LIST_TYPES.BLOCK, -- 名单过滤模式：BLOCK(黑名单，屏蔽列表内目标) / ALLOW(白名单，仅允许列表内目标)
-        list = {},                      -- 过滤名单条目（格式：{ ["角色名"] = MP.ENTRY_TYPES.PLAYER, ... }，支持 PLAYER/GUILD/REALM）
-    },
-    -- 预设 2：密语或公会频道回复 "inv" 自动邀请（默认关闭，可在界面中手动开启）
-    {
-        active = false,                 -- 默认关闭，需在插件界面中勾选启用
-        name = "inv",                   -- 触发关键词 "inv"
-        caseSensitive = false,          -- 不区分大小写（"INV"、"Inv" 均可触发）
-        fullMatch = true,               -- 整条消息完全匹配
-        plainMatch = true,              -- 纯文本匹配
-        friendsOnly = false,            -- 不限好友，所有符合过滤条件的玩家均可触发
-        maxGroupSize = 40,              -- 最大人数上限 40（团队规模）
-        convertGroupToRaid = false,     -- 不自动转为团队（如需满 5 人自动转团可改为 true）
-        inviteThrottleTime = 10,        -- 冷却时间 10 秒
-        channels = {
-            CHAT_MSG_WHISPER = true,    -- 监听密语频道
-            CHAT_MSG_GUILD = true,      -- 监听公会频道
-        },
-        listType = MP.LIST_TYPES.BLOCK, -- 默认黑名单模式（名单为空即不屏蔽任何人）
-        list = {},
-        -- 可选动作字段（默认仅开启 doInvite = true，其余均为 false）：
-        -- doInvite = true,             -- 发送组队邀请
-        -- doGuildInvite = false,       -- 邀请加入公会（需有公会邀请权限）
-        -- doPromoteAssist = false,     -- 提升为团队助理(A)（需为团长且对方在团内）
-        -- doPromoteLeader = false,     -- 移交队长/团长（强烈建议配合 friendsOnly 或白名单使用）
-        -- doPlaySound = false,         -- 播放提示音提醒
-        -- doReply = false,             -- 密语自动回复
-        -- replyMessage = "",           -- 自动回复内容
-        -- onMatch = function(sender, msg, event, data) end, -- 进阶自定义 Lua 回调（仅硬编码可用）
-    },
-    -- 预设 3：队伍里有人说 "给我队长" 或 "队长给我" 时自动移交队长
-    {
-        active = true,                  -- 默认启用
-        name = "给我队长/队长给我",     -- 用 "/" 分隔多个关键词，任意命中一个即触发
-        caseSensitive = false,
-        fullMatch = true,               -- 完全匹配，避免聊天讨论提到时误触
-        plainMatch = true,
-        friendsOnly = false,            -- 如需更安全可改为 true 或配合白名单 list 使用
-        maxGroupSize = 40,
-        convertGroupToRaid = false,
-        inviteThrottleTime = 10,
-        channels = {
-            CHAT_MSG_PARTY = true,      -- 监听队伍频道
-            -- CHAT_MSG_RAID = true,    -- 如需在团队里也能移交团长，取消此行注释
-        },
-        listType = MP.LIST_TYPES.BLOCK,
-        list = {},
-        doInvite = false,               -- 不发送组队邀请
-        doPromoteLeader = true,         -- 移交队长
-    },
-    -- 预设 4：公共频道公会邀请
-    {
-        active = true,                 -- 默认关闭，需在插件界面中勾选启用
-        name = "公会/入会/加我入会/拉我入会",                   -- 触发关键词 "inv"
-        caseSensitive = false,          -- 不区分大小写（"INV"、"Inv" 均可触发）
-        fullMatch = false,               -- 整条消息完全匹配
-        plainMatch = false,              -- 纯文本匹配
-        friendsOnly = false,            -- 不限好友，所有符合过滤条件的玩家均可触发
-        maxGroupSize = 40,              -- 最大人数上限 40（团队规模）
-        convertGroupToRaid = false,     -- 不自动转为团队（如需满 5 人自动转团可改为 true）
-        inviteThrottleTime = 10,        -- 冷却时间 10 秒
-        channels = {
-            CHAT_MSG_WHISPER = false,    -- 密语频道（可用频道：WHISPER/SAY/YELL/GUILD/PARTY/RAID/CHANNEL）
-            CHAT_MSG_SAY = true,
-            CHAT_MSG_YELL = true,
-            CHAT_MSG_CHANNEL = true,
-        },
-        listType = MP.LIST_TYPES.BLOCK, -- 默认黑名单模式（名单为空即不屏蔽任何人）
-        list = {},
-        -- 可选动作字段（默认仅开启 doInvite = true，其余均为 false）：
-            doInvite = false,             -- 发送组队邀请
-            doGuildInvite = true,       -- 邀请加入公会（需有公会邀请权限）
-        -- doPromoteAssist = false,     -- 提升为团队助理(A)（需为团长且对方在团内）
-        -- doPromoteLeader = false,     -- 移交队长/团长（强烈建议配合 friendsOnly 或白名单使用）
-        -- doPlaySound = false,         -- 播放提示音提醒
-        -- doReply = false,             -- 密语自动回复
-        -- replyMessage = "",           -- 自动回复内容
-        -- onMatch = function(sender, msg, event, data) end, -- 进阶自定义 Lua 回调（仅硬编码可用）
-    },
-}
+-- 从 Config.lua 读取默认配置与预设关键词（纯内存模式）
+local CFG = MP.Config or {}
+local PRESET_KEYWORDS = CFG.presets or {}
 
 local DEFAULTS = {
-    checkDelay = 0.8,
+    checkDelay = CFG.checkDelay or 0.8,
     keywords = {},
     guildCache = {},
-    autoAccept = {
+    autoAccept = CFG.autoAccept or {
         invite = true,
         inviteFriendsOnly = false,
         inviteGuildOnly = false,

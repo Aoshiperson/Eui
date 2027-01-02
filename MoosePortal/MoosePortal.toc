@@ -7,5 +7,6 @@
 ## Author: Areko <Edited by Qk> (Refactored for 1.12/Lua5.1)
 
 Locales.lua
+Config.lua
 Core.lua
 UI.lua
